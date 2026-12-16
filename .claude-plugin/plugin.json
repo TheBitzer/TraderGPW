@@ -1,0 +1,8 @@
+{
+  "name": "trader-gpw",
+  "version": "0.1.0",
+  "description": "Skille do day tradingu na GPW i NewConnect: skaner, moment wejścia, plan wyjścia i wehikuł czasu (symulacja). Darmowe dane Yahoo, tylko pozycje długie, nigdy nie składa zleceń.",
+  "author": { "name": "TheBitzer" },
+  "license": "MIT",
+  "skills": ["./gpw-skaner", "./gpw-wejscie", "./gpw-wyjscie", "./gpw-wehikul"]
+}
