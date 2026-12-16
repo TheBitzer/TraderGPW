@@ -26,6 +26,7 @@ Ticker GPW to trzy znaki, np. CDR; Yahoo dopisuje .WA (CDR.WA).
 import datetime
 import gzip
 import json
+import math
 import os
 import re
 import time
@@ -107,6 +108,7 @@ def parsuj_teraz(tekst):
     t = tekst.strip()
     if re.match(r"^\d{1,2}:\d{2}$", t):
         t = "%s %s" % (do_warszawy(utc_teraz()).date().isoformat(), t.zfill(5))
+    t = re.sub(r"^(\d{4}-\d{2}-\d{2})[ T](\d):", r"\1 0\2:", t)
     t = t.replace("Z", "+00:00")
     try:
         dt = datetime.datetime.fromisoformat(t)
@@ -406,6 +408,41 @@ def swiece_sesji(bars, dzien, krok=KROK):
 
 def dni_w_danych(bars):
     return sorted({do_warszawy(utc_z(b["t"])).date() for b in bars})
+
+
+# ---------------------------------------------------------------- sesja i koszty
+
+AUKCJA_OTWARCIA = datetime.time(8, 30)
+DOGRYWKA_KONIEC = datetime.time(17, 5)
+
+
+def faza_sesji(lokalny):
+    """Faza notowań GPW o danej godzinie warszawskiej: (kod, opis)."""
+    d, t = lokalny.date(), lokalny.time()
+    jest, powod = dzien_sesji(d)
+    if not jest:
+        return "brak_sesji", "brak sesji (%s)" % powod
+    if t < AUKCJA_OTWARCIA:
+        return "przed", "przed sesją (zapisy na aukcję otwarcia od 8:30)"
+    if t < OTWARCIE:
+        return "aukcja_otwarcia", "faza przed otwarciem, aukcja otwarcia o 9:00"
+    if t < KONIEC_CIAGLYCH:
+        return "ciagle", "notowania ciągłe (do 16:50)"
+    if t < ZAMKNIECIE:
+        return "aukcja_zamkniecia", "faza przed zamknięciem, aukcja zamknięcia o 17:00"
+    if t < DOGRYWKA_KONIEC:
+        return "dogrywka", "dogrywka po cenie zamknięcia (do 17:05)"
+    return "po", "po sesji"
+
+
+def prowizja(wartosc, cfg):
+    """Prowizja maklerska od zlecenia o danej wartości: procent z minimum,
+    w górę do grosza (ostrożnie). cfg: prowizja_proc, prowizja_min_zl."""
+    if wartosc <= 0:
+        return 0.0
+    p = float(cfg.get("prowizja_proc") or 0) * wartosc / 100.0
+    p = max(p, float(cfg.get("prowizja_min_zl") or 0))
+    return math.ceil(round(p * 100, 6)) / 100.0
 
 
 # ---------------------------------------------------------------- pliki i liczby
