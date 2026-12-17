@@ -47,19 +47,19 @@ RODZAJE = [  # rodzaj, waga, wzorzec (na tytule bez polskich znaków, małe lite
                        r"|kalendarz\w* (raport|wydarzen)", "terminy raportów"),
     ("obligacje", 1, r"obligacj|obligatariusz|\bbonds?\b", "obligacje"),
     ("emisja", 3, r"emisj\w* akcji|akcj\w* nowej emisji|podwyzszeni\w* kapitalu(?! (zakladowego )?(w )?spolk\w* zalezn)"
-                  r"|oferta publiczn|ofercie publiczn|budowani\w* ksiegi popytu|book ?building|\babb\b|prawa poboru"
+                  r"|ofert\w* publiczn\w* (akcji|nowych)|ofercie publicznej akcji|budowani\w* ksiegi popytu|book ?building|\babb\b|prawa poboru"
                   r"|subskrypcj\w* akcji|zapis\w* na akcje|capital increase", "emisja akcji, rozwodnienie"),
     ("nowe_akcje", 2, r"(dopuszczeni|wprowadzeni|rejestracj)\w*.{0,80}akcji|akcji .{0,40}(dopuszczeni|wprowadzeni|rejestracj)"
                       r"|wprowadzeni\w* .{0,60}do obrotu|warrant", "nowe akcje w obrocie"),
-    ("dywidenda", 2, r"dywiden|wyplat\w* zaliczk|dividend", "dywidenda"),
+    ("dywidenda", 2, r"dywiden|przeznaczeni\w* zysku|podzial\w* zysku|wyplat\w* zaliczk|dividend", "dywidenda"),
     ("prognoza", 3, r"prognoz|expects to exceed|guidance", "prognoza wyników"),
     ("badania", 3, r"badani\w* (klinicz|fazy)|\bfaz[aey] (i|ii|iii)\b|skutecznosci|clinical", "wyniki badań klinicznych"),
-    ("wyniki", 3, r"raport\w* (kwartaln|polroczn|roczn|okresow)|skonsolidowan\w* raport|wynik\w* finansow"
-                  r"|szacunkow\w*.{0,40}(wynik|zysk|przychod|ebitda)|wstepn\w* wynik|\b(qsr|psr|sa-q|sa-p|sa-r|sa-qsr|sa-psr|sa-rs?)\b"
-                  r"|\bq[1-4] ?20\d\d\b|\b[ivx]+ kwarta\w* 20\d\d|zysk\w* netto|underlying profit", "wyniki finansowe"),
     ("sprzedaz", 2, r"raport\w* miesieczn|monthly report|przychod\w* .{0,40}(za |w )(\d{1,2}\.20\d\d|styczen|stycz|lut|marz|kwie"
                     r"|maj|czerw|lip|sierp|wrzes|pazdziern|listopad|grud)|dane dotyczace sprzedazy|wynik\w* sprzedazy",
      "sprzedaż miesięczna"),
+    ("wyniki", 3, r"raport\w* (kwartaln|polroczn|roczn|okresow)|skonsolidowan\w* raport|wynik\w* finansow"
+                  r"|szacunkow\w*.{0,40}(wynik|zysk|przychod|ebitda)|wstepn\w* wynik|\b(qsr|psr|sa-q|sa-p|sa-r|sa-qsr|sa-psr|sa-rs?)\b"
+                  r"|\bq[1-4] ?20\d\d\b|\b[ivx]+ kwarta\w* 20\d\d|zysk\w* netto|underlying profit", "wyniki finansowe"),
     ("polaczenie", 2, r"polaczeni\w* (z |spolek|transgraniczn)|zamiarze polaczenia|zamiar\w* polaczenia|transgraniczn\w* polaczeni"
                       r"|przejeci\w* spolki|fuzj|podzial\w* spolki|\boffer settlement\b", "połączenie, przejęcie"),
     ("skup", 2, r"skup\w* akcji wlasn|nabyci\w* akcji wlasn|odkup\w*.{0,30}akcji wlasn|treasury shares|zaproszeni\w* do skladania"
@@ -202,11 +202,12 @@ class Rozpoznawacz:
             t = self._jeden(ts, rynek)
             if t:
                 return t, "początek nazwy"
-        if len(c) >= 5:
-            wz = re.compile(r"(^| )%s" % re.escape(n))
-            t = self._jeden({t for t, p in self.pelne_nazwy.items() if wz.search(p)}, rynek)
-            if t:
-                return t, "słowo z nazwy"
+        for w in dict.fromkeys([n, re.sub(r"^grupa ", "", n)]):  # "GRUPA FORTE" -> Fabryki Mebli FORTE
+            if len(w.replace(" ", "")) >= 5:
+                wz = re.compile(r"(^| )%s" % re.escape(w))
+                t = self._jeden({t for t, p in self.pelne_nazwy.items() if wz.search(p)}, rynek)
+                if t:
+                    return t, "słowo z nazwy"
         return None, None
 
     def ticker(self, tekst, rynek=None):
@@ -274,6 +275,8 @@ def rozdziel_espiebi(linie, dzis):
             k["godzina"] = "%d:%s" % (int(g.group(1)), g.group(2))
         elif k["numer"] is None and SAM_NUMER.match(w):
             k["numer"] = SAM_NUMER.match(w).group(1)
+        elif k["tytul"] is None and re.match(r"^\s*[-–—]+\s*$", w):
+            continue                              # raport okresowy bez numeru: "--"
         elif k["tytul"] is None:
             k["nazwa"], k["tytul"], k["url"] = tytul_z_linku(w)
         else:
@@ -320,7 +323,8 @@ def rozdziel(tekst, dzis):
 
 
 def klasyfikuj(tekst):
-    n = norm(tekst)
+    # "PKP Cargo S.A. w restrukturyzacji" to status w nazwie, nie nowa restrukturyzacja
+    n = re.sub(r"\b(w likwidacji )?w (restrukturyzacji|likwidacji)\b", " ", norm(tekst))
     for rodzaj, waga, wz, opis in RODZAJE:
         if re.search(wz, n):
             return rodzaj, waga, opis
@@ -461,6 +465,8 @@ def cmd_wklej(a):
     print("Wklejono %d %s: %d %s, %d już było w %s." % (
         len(nowe), R.odmiana(len(nowe), "komunikat", "komunikaty", "komunikatów"), len(dodane),
         R.odmiana(len(dodane), "nowy", "nowe", "nowych"), len(nowe) - len(dodane), a.baza))
+    if len(nowe) - len(dodane) and len(baza["komunikaty"]) == len(dodane):
+        print("(pominięte to powtórki w samej wklejce)")
     fundusze = [k for k in dodane if k.get("emitent") == "fundusz"]
     reszta = [k for k in dodane if k.get("emitent") != "fundusz"]
     pokaz = reszta

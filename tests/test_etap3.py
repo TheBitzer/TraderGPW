@@ -259,6 +259,30 @@ class Komunikaty(unittest.TestCase):
         self.assertIn("Pokazano 1 o wysokiej wadze", out)
         self.assertIn("wladze 45", out)
 
+    def test_rodzaje_z_duzej_wklejki(self):
+        for tytul, rodzaj in [
+                ("Zawiadomienie w trybie art. 69 ustawy o ofercie publicznej", "akcjonariat"),
+                ("Zmiana terminów zapisów w ofercie publicznej akcji serii G", "emisja"),
+                ("Oddelegowanie Członka Rady Nadzorczej do czasowego wykonywania czynności Prezesa Zarządu "
+                 "PKP Cargo S.A. w restrukturyzacji", "wladze"),
+                ("Złożenie wniosku o restrukturyzację", "upadlosc"),
+                ("Informacja poufna - decyzja Zarządu w sprawie planowanego przeznaczenia zysku netto za 2026 rok",
+                 "dywidenda"),
+                ("Informacja o szacunkowych skonsolidowanych przychodach ze sprzedaży w listopadzie 2026 roku", "sprzedaz"),
+                ("Daty przekazywania raportów okresowych w 2027 r.", "harmonogram"),
+                ("Skonsolidowany raport półroczny PSr", "wyniki")]:
+            self.assertEqual(K.klasyfikuj(tytul)[0], rodzaj, tytul)
+
+    def test_raport_bez_numeru(self):
+        # raporty okresowe mają zamiast numeru "--"
+        ks = K.rozdziel("10.12.2026\n\n    ESPI\n    17:09\n    -- \n    GRUPA FORTE S.A. - Skonsolidowany raport półroczny PSr\n",
+                        datetime.date(2026, 12, 17))
+        self.assertEqual(len(ks), 1)
+        self.assertEqual((ks[0]["numer"], ks[0]["nazwa"], ks[0]["tytul"]),
+                         (None, "GRUPA FORTE S.A.", "Skonsolidowany raport półroczny PSr"))
+        r = K.Rozpoznawacz({"FTE": "Fabryki Mebli FORTE S.A."})
+        self.assertEqual(r.ticker_nazwy("GRUPA FORTE S.A.")[0], "FTE")
+
     def test_rozpoznawanie_nazw(self):
         r = K.Rozpoznawacz({"CDR": "CD Projekt Red S.A.", "PKO": "Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna",
                             "PEO": "Bank Polska Kasa Opieki S.A.", "ALE": "Allegro.eu S.A."}, [("XYZ", "Inna Nazwa SE")])
