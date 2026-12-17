@@ -89,6 +89,20 @@ class Skaner(WKatalogu):
                     "--offline", nagranie("dzienny-2026-12-16.json.gz")])
         self.assertEqual(czytaj("gpw/watchlista.json")["last_session"], "2026-12-15")
 
+    def test_dzienny_uzupelnia_puste_zamkniecie_z_meta(self):
+        # Yahoo 17.12.2026 rano: świeca 16.12 z close=null, cena tylko w meta.
+        t = [1796889600, 1796976000, 1797235200, 1797321600, 1797408000]
+        s = {"t": t, "c": [117.7, 112.74, 116.3, 114.3, None],
+             "meta": {"regularMarketPrice": 116.06, "regularMarketTime": 1797437030}}
+        rano = S.R.parsuj_teraz("2026-12-17 08:05")
+        zd = S.zamkniecia_dzienne(s, rano)
+        self.assertEqual(zd[-1][0].isoformat(), "2026-12-16")
+        self.assertEqual(zd[-1][1], 116.06)
+        # W trakcie sesji 16.12 meta to cena bieżąca, nie zamknięcie: bez uzupełnienia.
+        s["meta"]["regularMarketTime"] = 1797417000
+        w_trakcie = S.R.parsuj_teraz("2026-12-16 12:00")
+        self.assertEqual(S.zamkniecia_dzienne(s, w_trakcie)[-1][0].isoformat(), "2026-12-15")
+
     def test_setupy_na_zamknieciach(self):
         c = [100.0] * 30 + [101.0]
         self.assertIn("wybicie_20d", S.setupy(c)[0])

@@ -251,6 +251,16 @@ def zamkniecia_dzienne(s, teraz_utc):
         if d > dzis or (d == dzis and not dzis_koniec):
             continue
         out[d] = float(c)
+    # Yahoo bywa, że dla ostatniej sesji daje świecę dzienną z close=null, a cenę
+    # zamknięcia trzyma tylko w meta (regularMarketPrice/regularMarketTime). Uzupełnij
+    # wtedy brakujący dzień, ale tylko po zakończonej sesji i bez nadpisywania danych.
+    m = s.get("meta") or {}
+    cena, czas = m.get("regularMarketPrice"), m.get("regularMarketTime")
+    if cena and czas:
+        d = R.do_warszawy(R.utc_z(czas)).date()
+        if d not in out and R.dzien_sesji(d)[0] and (d < dzis or (d == dzis and dzis_koniec)) \
+                and (not out or d > max(out)):
+            out[d] = float(cena)
     return sorted(out.items())
 
 
