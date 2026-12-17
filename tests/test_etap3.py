@@ -191,6 +191,31 @@ class Komunikaty(unittest.TestCase):
         self.assertEqual(Y.komunikaty_spolki("gpw/komunikaty.json", "PKN", D("2026-12-17")), [])   # waga średnia
         self.assertEqual(Y.komunikaty_spolki("gpw/komunikaty.json", "CDR", D("2026-12-19")), [])   # za stary
 
+    def test_prawdziwa_wklejka_espiebi(self):
+        # skopiowane przez użytkownika ze strony espiebi.pap.pl 17.12.2026
+        kod, out, _ = uruchom_mod(K, ["wklej", "--plik", nagranie("espiebi-2026-12-17.txt"),
+                                      "--teraz", "2026-12-17 08:00"])
+        self.assertEqual(kod, 0)
+        self.assertIn("Wklejono 30 komunikatów: 30 nowych", out)
+        self.assertNotIn("Bez rozpoznanej spółki", out)
+        with open("gpw/komunikaty.json", encoding="utf-8") as fh:
+            ks = json.load(fh)["komunikaty"]
+        self.assertEqual([(k["symbol"], k["rodzaj"]) for k in ks], [
+            ("EMP", "akcjonariat"), ("LET", "umowa"), ("DVL", "umowa"), ("DBE", "spor"), ("TAR", "akcjonariat"),
+            ("KTY", "prognoza"), ("FHB", "umowa"), ("FHB", "wladze"), ("ATC", "umowa"), ("PGM", "akcjonariat"),
+            ("MON", "umowa"), ("PGM", "akcjonariat"), ("MON", "skup"), ("ING", "finansowanie"), ("ATT", "walne"),
+            ("PHN", "obligacje"), ("PHN", "obligacje"), ("TRK", "finansowanie"), ("MLM", "audytor"),
+            ("MRC", "polaczenie"), ("CWA", "walne"), ("CAV", "obligacje"), ("DVL", "obligacje"),
+            ("CFS", "finansowanie"), ("DOM", "obligacje"), ("IDM", "umowa"), ("GOB", "finansowanie"),
+            ("BFT", "akcjonariat"), ("VOT", "walne"), ("MNC", "akcjonariat")])
+        pierwszy, mlm = ks[0], ks[18]
+        self.assertEqual((pierwszy["date"], pierwszy["godzina"], pierwszy["numer"], pierwszy["system"]),
+                         ("2026-12-17", "0:06", "24/2026", "ESPI"))
+        self.assertEqual(pierwszy["url"], "https://espiebi.pap.pl/node/744860")
+        self.assertEqual(pierwszy["spolka"], "Emplocity S.A.")
+        self.assertEqual((mlm["system"], mlm["date"]), ("EBI", "2026-12-16"))
+        self.assertTrue(mlm["tytul"].startswith("Podpisanie przez emitenta"))
+
     def test_rozpoznawanie_nazw(self):
         r = K.Rozpoznawacz({"CDR": "CD Projekt Red S.A.", "PKO": "Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna",
                             "PEO": "Bank Polska Kasa Opieki S.A.", "ALE": "Allegro.eu S.A."}, [("XYZ", "Inna Nazwa SE")])
@@ -199,3 +224,9 @@ class Komunikaty(unittest.TestCase):
         self.assertEqual(r.ticker("ALLEGRO.EU SOCIÉTÉ ANONYME")[0], "ALE")
         self.assertEqual(r.ticker("INNA NAZWA SE ogłasza")[0], "XYZ")
         self.assertEqual(r.ticker("Zupełnie Obca Firma")[0], None)
+        r = K.Rozpoznawacz({"MNC": "Mennica Polska S.A.", "MNS": "Mennica Skarbowa S.A.", "KTY": "Grupa Kety S.A.",
+                            "PHN": "Polski Holding Nieruchomosci S.A."}, rynki={"MNC": "GPW", "MNS": "NC"})
+        self.assertEqual(r.ticker("MENNICA")[0], None)                 # dwie Mennice: bez zgadywania
+        self.assertEqual(r.ticker("MENNICA", "GPW")[0], "MNC")         # ESPI = rynek główny
+        self.assertEqual(r.ticker("KETY")[0], "KTY")
+        self.assertEqual(r.ticker("PHN S.A.")[0], "PHN")

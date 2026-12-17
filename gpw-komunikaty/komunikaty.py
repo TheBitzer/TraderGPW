@@ -35,24 +35,32 @@ import rynek as R  # noqa: E402
 
 TU = os.path.dirname(os.path.abspath(__file__))
 
-RODZAJE = [  # rodzaj, waga, wzorzec (na tekście bez polskich znaków, małe litery), opis
+RODZAJE = [  # rodzaj, waga, wzorzec (na tytule bez polskich znaków, małe litery), opis; pierwsze dopasowanie wygrywa
     ("zawieszenie", 3, r"zawiesz\w* obrot|wstrzym\w* obrot|wyklucz\w* (akcji |instrument\w* )?z obrotu|zawieszeni\w* notowa",
      "zawieszenie lub wstrzymanie obrotu"),
     ("upadlosc", 3, r"upadlos|restrukturyzac|sanacj|niewyplacaln|uklad\w* z wierzyciel", "upadłość lub restrukturyzacja"),
-    ("wezwanie", 3, r"wezwani\w* do (zapisywania|sprzedazy)|\bwezwani", "wezwanie do sprzedaży akcji"),
-    ("emisja", 3, r"emisj\w* akcji|podwyzszeni\w* kapitalu|oferta publiczn|budowani\w* ksiegi popytu|book ?building"
-                  r"|\babb\b|przyspieszon\w* budowani|prawa poboru|subskrypcj", "emisja akcji, rozwodnienie"),
-    ("wyniki", 3, r"raport (kwartalny|polroczny|roczny|okresowy)|skonsolidowan\w* raport|wyniki finansow|szacunkow\w* wynik"
+    ("wezwanie", 3, r"wezwani\w* do (zapisywania|sprzedazy)|wezwani\w* na (sprzedaz|akcje)", "wezwanie do sprzedaży akcji"),
+    ("obligacje", 1, r"obligacj", "obligacje"),
+    ("emisja", 3, r"emisj\w* akcji|podwyzszeni\w* kapitalu(?! (zakladowego )?(w )?spolk\w* zalezn)|oferta publiczn"
+                  r"|budowani\w* ksiegi popytu|book ?building|\babb\b|prawa poboru|subskrypcj\w* akcji", "emisja akcji, rozwodnienie"),
+    ("prognoza", 3, r"prognoz", "prognoza wyników"),
+    ("wyniki", 3, r"raport (kwartalny|polroczny|roczny|okresowy)|skonsolidowan\w* raport|wynik\w* finansow|szacunkow\w* wynik"
                   r"|wstepn\w* wynik|\b(qsr|psr|sa-q|sa-p|sa-r|sa-qsr|sa-psr|sa-rs?)\b|\bq[1-4] ?20\d\d\b"
                   r"|\b[ivx]+ kwarta\w* 20\d\d", "wyniki finansowe"),
-    ("prognoza", 2, r"prognoz", "prognoza wyników"),
+    ("polaczenie", 2, r"polaczeni\w* (z |spolek|transgraniczn)|transgraniczn\w* polaczeni|przejeci\w* spolki|fuzj"
+                      r"|podzial\w* spolki", "połączenie, przejęcie"),
     ("dywidenda", 2, r"dywiden|wyplat\w* zaliczk", "dywidenda"),
     ("skup", 2, r"skup\w* akcji wlasn|nabyci\w* akcji wlasn", "skup akcji własnych"),
-    ("umowa", 2, r"znaczac\w* umow|umow\w*|kontrakt|zamowieni|porozumieni|list\w* intencyjn", "umowa, kontrakt"),
-    ("akcjonariat", 2, r"art\.? ?69|zawiadomieni\w*.{0,60}(akcjonariusz|akcji)|zmian\w* (stanu )?posiadania|art\.? ?19 mar"
-                       r"|transakcj\w* (na akcjach |osob)|nabyci\w* akcji|zbyci\w* akcji", "zmiana w akcjonariacie"),
+    ("akcjonariat", 2, r"art\.? ?69|art\.? ?19 mar|zawiadomieni\w*.{0,60}(akcjonariusz|akcji)|zmian\w* (stanu )?posiadania"
+                       r"|liczb\w* glosow|transakcj\w* (na akcjach|dotyczac\w* .{0,30}akcji)|obowiazki zarzadcze"
+                       r"|nabyci\w* akcji|zbyci\w* akcji", "akcjonariat, transakcje insiderów"),
+    ("spor", 2, r"wyrok|pozew|pozw|spor\w* (z |sadow)|arbitraz|postepowani\w* (sadow|administracyjn|arbitraz)", "spór, wyrok"),
+    ("audytor", 1, r"audytorsk|bieglego rewidenta|badani\w* sprawozdan", "umowa z audytorem"),
+    ("finansowanie", 1, r"kredyt|finansowani|pozyczk|linii? gwarancyjn", "kredyt, finansowanie"),
+    ("umowa", 2, r"znaczac\w* umow|umow\w*|kontrakt|zamowieni|porozumieni|list\w* intencyjn|przetarg|wybor\w* oferty"
+                 r"|aneks", "umowa, kontrakt, przetarg"),
     ("harmonogram", 1, r"harmonogram|terminy? przekazywania|termin\w* publikacji raport", "terminy raportów"),
-    ("walne", 1, r"walne\w* zgromadzeni|\b(wza|nwz|zwz)\b|uchwal", "walne zgromadzenie"),
+    ("walne", 1, r"waln\w* zgromadzeni|\b(wza|nwz|zwz)\b|uchwal|statut", "walne zgromadzenie, statut"),
     ("wladze", 1, r"zarzad|rad\w* nadzorcz|odwolani|powolani|rezygnacj", "zarząd, rada nadzorcza"),
 ]
 WAGI = {3: "WYSOKA", 2: "średnia", 1: "niska"}
@@ -111,17 +119,20 @@ def czytaj_aliasy(sciezki):
 
 
 class Rozpoznawacz:
-    """Nazwa w tekście -> ticker. Pełna nazwa; potem nazwa bez ostatnich słów,
-    jeśli jednoznaczna; aliasy mają pierwszeństwo."""
+    """Nazwa w tekście -> ticker. Aliasy; pełna nazwa (też bez "Grupa" na
+    początku); nazwa równa tickerowi ("PHN S.A."); początek nazwy, jeśli
+    jednoznaczny. Gdy kilka spółek pasuje, rozstrzyga rynek (ESPI = rynek
+    główny, EBI = NewConnect), a jeśli nie rozstrzyga, nie zgaduje."""
 
-    def __init__(self, spolki, aliasy=()):
+    def __init__(self, spolki, aliasy=(), rynki=None):
         self.spolki = spolki
-        self.wzorce = []
+        self.rynki = rynki or {}
         pelne = {}
         for t, n in spolki.items():
             k = norm_nazwa(n)
-            if k:
-                pelne.setdefault(k, set()).add(t)
+            for wariant in {k, re.sub(r"^grupa ", "", k)}:
+                if wariant:
+                    pelne.setdefault(wariant, set()).add(t)
         skroty = {}
         for k, ts in pelne.items():
             slowa = k.split()
@@ -129,56 +140,119 @@ class Rozpoznawacz:
                 s = " ".join(slowa[:i])
                 if i >= 2 or len(s) >= 5:
                     skroty.setdefault(s, set()).update(ts)
-        for t, n in aliasy:
-            self.wzorce.append((norm_nazwa(n), t, 3))
-        for k, ts in pelne.items():
-            if len(ts) == 1 and len(k) >= 3:
-                self.wzorce.append((k, next(iter(ts)), 2))
-        for k, ts in skroty.items():
-            if len(ts) == 1 and k not in pelne:
-                self.wzorce.append((k, next(iter(ts)), 1))
+        self.wzorce = [(norm_nazwa(n), {t}, 3) for t, n in aliasy]
+        self.wzorce += [(k, ts, 2) for k, ts in pelne.items() if len(k) >= 3]
+        self.wzorce += [(k, ts, 1) for k, ts in skroty.items() if k not in pelne]
         self.wzorce.sort(key=lambda w: (-w[2], -len(w[0])))
 
-    def ticker(self, tekst):
+    def ticker(self, tekst, rynek=None):
         m = re.search(r"\(([A-Z0-9]{2,5})\)|^\s*([A-Z0-9]{2,5})\s*[:|]", tekst)
         if m:
             t = m.group(1) or m.group(2)
             if t in self.spolki:
                 return t, "ticker"
-        n = " %s " % norm_nazwa(tekst)
-        for wz, t, rodz in self.wzorce:
-            if " %s " % wz in n:
-                return t, {3: "alias", 2: "nazwa", 1: "część nazwy"}[rodz]
+        n = norm_nazwa(tekst)
+        if n.upper() in self.spolki:
+            return n.upper(), "ticker"
+        n = " %s " % n
+        for wz, ts, rodz in self.wzorce:
+            if " %s " % wz not in n:
+                continue
+            if len(ts) > 1 and rynek:
+                ts = {t for t in ts if self.rynki.get(t) == rynek}
+            if len(ts) == 1:
+                return next(iter(ts)), {3: "alias", 2: "nazwa", 1: "część nazwy"}[rodz]
         return None, None
 
 
 # ---------------------------------------------------------------- parsowanie
 
-def rozdziel(tekst, dzis):
-    """Tekst -> [(data, godzina, treść)]."""
-    linie = [w.rstrip() for w in tekst.replace("\r", "").split("\n")]
-    if not any(DATA.match(w) for w in linie):
-        return [(dzis, None, re.sub(r"\s+", " ", w).strip()) for w in linie if w.strip()]
-    out, biezacy = [], None
+LINK = re.compile(r"^\s*\[(.+)\]\((https?://[^)\s]+)\)\s*$")
+BLOK = re.compile(r"^\s*[*\-•·]?\s*(ESPI|EBI)\s*$", re.I)
+SAMA_DATA = re.compile(r"^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$")
+SAMA_GODZINA = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*$")
+SAM_NUMER = re.compile(r"^\s*(\d{1,4}/20\d\d)\s*$")
+
+
+def tytul_z_linku(w):
+    """'[Spółka - tytuł](url)' albo 'Spółka - tytuł' -> (nazwa, tytuł, url)."""
+    m = LINK.match(w)
+    tekst, url = (m.group(1), m.group(2)) if m else (w.strip(), None)
+    tekst = re.sub(r"\s+", " ", tekst).strip()
+    if " - " in tekst:
+        nazwa, tytul = tekst.split(" - ", 1)
+        return nazwa.strip(), tytul.strip(), url
+    return None, tekst, url
+
+
+def rozdziel_espiebi(linie, dzis):
+    """Lista ze strony espiebi.pap.pl: linia z datą, potem bloki
+    '* ESPI' / godzina / numer / [Spółka - tytuł](link)."""
+    out, d, k = [], dzis, None
     for w in linie:
-        m = DATA.match(w)
+        if not w.strip():
+            continue
+        m = SAMA_DATA.match(w)
         if m:
-            if biezacy:
-                out.append(biezacy)
-            if m.group(1):
-                d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-            else:
-                d = datetime.date(int(m.group(4)), int(m.group(5)), int(m.group(6)))
-            g = "%d:%s" % (int(m.group(7)), m.group(8)) if m.group(7) else None
-            biezacy = [d, g, w[m.end():].strip(" \t-|;,")]
-        elif w.strip():
-            if biezacy:
-                biezacy[2] = (biezacy[2] + " " + w.strip()).strip()
-            else:
-                out.append([dzis, None, w.strip()])
-    if biezacy:
-        out.append(biezacy)
-    return [(d, g, re.sub(r"\s+", " ", t).strip()) for d, g, t in out if t.strip()]
+            d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+            k = None
+            continue
+        m = BLOK.match(w)
+        if m:
+            k = {"date": d, "godzina": None, "system": m.group(1).upper(), "numer": None, "nazwa": None,
+                 "tytul": None, "url": None}
+            out.append(k)
+            continue
+        if k is None:
+            continue                              # nagłówki i menu strony
+        if k["godzina"] is None and SAMA_GODZINA.match(w):
+            g = SAMA_GODZINA.match(w)
+            k["godzina"] = "%d:%s" % (int(g.group(1)), g.group(2))
+        elif k["numer"] is None and SAM_NUMER.match(w):
+            k["numer"] = SAM_NUMER.match(w).group(1)
+        elif k["tytul"] is None:
+            k["nazwa"], k["tytul"], k["url"] = tytul_z_linku(w)
+        else:
+            k["tytul"] = (k["tytul"] + " " + w.strip()).strip()
+    return [k for k in out if k["tytul"]]
+
+
+def rozdziel(tekst, dzis):
+    """Tekst -> [{date, godzina, system, numer, nazwa, tytul, url}]."""
+    linie = [w.rstrip() for w in tekst.replace("\r", "").split("\n")]
+    if any(BLOK.match(w) for w in linie):
+        return rozdziel_espiebi(linie, dzis)
+    wpisy = []
+    if not any(DATA.match(w) for w in linie):
+        wpisy = [[dzis, None, w] for w in linie if w.strip()]
+    else:
+        biezacy = None
+        for w in linie:
+            m = DATA.match(w)
+            if m:
+                if m.group(1):
+                    d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+                else:
+                    d = datetime.date(int(m.group(4)), int(m.group(5)), int(m.group(6)))
+                g = "%d:%s" % (int(m.group(7)), m.group(8)) if m.group(7) else None
+                biezacy = [d, g, w[m.end():].strip(" \t-|;,")]
+                wpisy.append(biezacy)
+            elif w.strip():
+                if biezacy:
+                    biezacy[2] = (biezacy[2] + " " + w.strip()).strip()
+                else:
+                    wpisy.append([dzis, None, w.strip()])
+    out = []
+    for d, g, t in wpisy:
+        t = re.sub(r"\s+", " ", t).strip()
+        if not t:
+            continue
+        m = re.search(r"\[(.+)\]\((https?://[^)\s]+)\)", t)
+        url = m.group(2) if m else None
+        if m:
+            t = (t[:m.start()] + m.group(1) + t[m.end():]).strip()
+        out.append({"date": d, "godzina": g, "system": None, "numer": None, "nazwa": None, "tytul": t, "url": url})
+    return out
 
 
 def klasyfikuj(tekst):
@@ -205,17 +279,24 @@ def numer(tekst):
 
 def przetworz(tekst, dzis, rozp, rynki=None, symbol=None):
     out = []
-    for d, g, tresc in rozdziel(tekst, dzis):
+    for w in rozdziel(tekst, dzis):
+        pelny = ("%s - %s" % (w["nazwa"], w["tytul"])) if w["nazwa"] else w["tytul"]
         if symbol:
             t, skad = symbol, "podany"
         else:
-            t, skad = rozp.ticker(tresc)
-        rodzaj, waga, opis = klasyfikuj(tresc)
+            hint = {"ESPI": "GPW", "EBI": "NC"}.get(w["system"])
+            t, skad = rozp.ticker(w["nazwa"], hint) if w["nazwa"] else (None, None)
+            if not t:
+                t, skad = rozp.ticker(pelny, hint)
+        rodzaj, waga, opis = klasyfikuj(w["tytul"] if w["nazwa"] else pelny)
         rynek = (rynki or {}).get(t)
-        k = {"date": d.isoformat(), "godzina": g, "symbol": t, "spolka": rozp.spolki.get(t) if t else None,
-             "rozpoznano": skad, "system": system(tresc, rynek), "numer": numer(tresc), "tytul": tresc[:300],
+        k = {"date": w["date"].isoformat(), "godzina": w["godzina"], "symbol": t,
+             "spolka": w["nazwa"] or (rozp.spolki.get(t) if t else None), "rozpoznano": skad,
+             "system": w["system"] or system(pelny, rynek), "numer": w["numer"] or numer(pelny),
+             "tytul": w["tytul"][:300] if w["nazwa"] else pelny[:300], "url": w["url"],
              "rodzaj": rodzaj, "opis": opis, "waga": waga}
-        k["id"] = hashlib.sha1(("%s|%s|%s" % (k["date"], t, norm(tresc))).encode()).hexdigest()[:12]
+        klucz = w["url"] or "%s|%s|%s" % (k["date"], t, norm(pelny))
+        k["id"] = hashlib.sha1(klucz.encode()).hexdigest()[:12]
         out.append(k)
     return out
 
@@ -276,7 +357,7 @@ def wczytaj_rozpoznawacz(a):
                 if len(cz) >= 3 and not w.startswith("#"):
                     rynki[cz[0].strip().upper()] = cz[2].strip()
     aliasy = czytaj_aliasy([os.path.join(TU, "aliasy.txt"), "gpw/aliasy.txt"])
-    return Rozpoznawacz(spolki, aliasy), rynki, bool(spolki)
+    return Rozpoznawacz(spolki, aliasy, rynki), rynki, bool(spolki)
 
 
 def czytaj_baze(p):

@@ -50,32 +50,40 @@ ustawia zegar (czas warszawski), `--baza PLIK` zmienia plik z komunikatami.
 
 ## Jak czyta wklejkę
 
-- Linia zaczynająca się datą (`17.12.2026 08:31` albo `2026-12-17`) zaczyna
-  komunikat; linie bez daty pod nią są jego dalszym ciągiem. Tekst w ogóle bez
-  dat: każda linia to komunikat z dzisiejszą datą.
-- **Spółka**: ticker w nawiasie `(PKN)` albo na początku `PKN:`; inaczej nazwa
-  z listy spółek, bez polskich znaków i form prawnych (S.A., Spółka Akcyjna, SE);
-  gdy pełna nazwa nie pasuje, jej jednoznaczny początek ("CD Projekt" dla "CD
-  Projekt Red"); aliasy mają pierwszeństwo. Nierozpoznane dostają `?`.
-- **ESPI/EBI**: ze słowa w tekście, inaczej z rynku spółki. **Numer** raportu:
-  "nr 87/2026" albo "(87/2026)".
-- Ten sam komunikat wklejony drugi raz nie jest dodawany.
+- **Lista z espiebi.pap.pl** (zaznaczona i skopiowana z przeglądarki): linia
+  z samą datą (`16.12.2026`), potem bloki `* ESPI` albo `* EBI`, godzina,
+  numer raportu (`88/2026`) i `[SPÓŁKA - tytuł](link)` albo sam tekst
+  `SPÓŁKA - tytuł`. Menu i nagłówki strony są pomijane. Link zostaje zapisany.
+- **Inny tekst**: linia zaczynająca się datą (`17.12.2026 08:31` albo
+  `2026-12-17`) zaczyna komunikat, linie bez daty pod nią są jego dalszym
+  ciągiem; tekst w ogóle bez dat: każda linia to komunikat z dzisiejszą datą.
+- **Spółka**, po kolei: alias; ticker w nawiasie `(PKN)` albo na początku
+  `PKN:`; nazwa równa tickerowi (`PHN S.A.`); pełna nazwa z listy spółek bez
+  polskich znaków i form prawnych, także bez "Grupa" na początku (`KETY` = Grupa
+  Kęty); jednoznaczny początek nazwy (`MONNARI TRADE`). Gdy pasuje kilka spółek,
+  rozstrzyga rynek: ESPI = rynek główny, EBI = NewConnect (`MENNICA` w ESPI =
+  MNC, nie MNS). Gdy dalej nie wiadomo, spółka zostaje `?`.
+- Ten sam komunikat wklejony drugi raz nie jest dodawany (rozpoznaje po linku).
 
 ## Rodzaje i wagi
 
+Rodzaj to pierwsze dopasowanie słów kluczowych z tytułu, w tej kolejności:
+
 | waga | rodzaje |
 | --- | --- |
-| WYSOKA (!!) | zawieszenie obrotu, upadłość/restrukturyzacja, wezwanie, emisja akcji, wyniki finansowe |
-| średnia (!) | prognoza, dywidenda, skup akcji własnych, umowa/kontrakt, zmiana akcjonariatu |
-| niska | terminy raportów, walne zgromadzenie, zarząd/rada nadzorcza, inne |
+| WYSOKA (!!) | zawieszenie obrotu, upadłość/restrukturyzacja, wezwanie, emisja akcji, prognoza wyników, wyniki finansowe |
+| średnia (!) | połączenie/przejęcie, dywidenda, skup akcji własnych, akcjonariat i transakcje insiderów (art. 69, art. 19 MAR), spór/wyrok, umowa/przetarg/aneks |
+| niska | obligacje, umowa z audytorem, kredyt/finansowanie, terminy raportów, walne zgromadzenie/statut, zarząd/rada nadzorcza, inne |
 
-Rodzaj to pierwsze dopasowanie słów kluczowych z tytułu, w tej kolejności.
-To nie jest ocena, czy komunikat jest dobry czy zły dla kursu.
+Obligacje są sprawdzane przed emisją akcji ("emisja obligacji" to nie
+rozwodnienie), a podwyższenie kapitału spółki zależnej nie liczy się jako
+emisja. To dopasowanie słów, nie ocena, czy komunikat jest dobry czy zły dla kursu.
 
 ## Kroki
 
-1. Poproś użytkownika, żeby skopiował komunikaty (np. listę z espiebi.pap.pl,
-   z datą, nazwą spółki i tytułem) i wkleił je w czacie. Zapisz tekst do
+1. Poproś użytkownika, żeby otworzył espiebi.pap.pl, zaznaczył listę
+   komunikatów (albo całą stronę, Ctrl+A), skopiował i wkleił w czacie bez
+   poprawiania. Zapisz tekst do
    `gpw/wklejka.txt` i uruchom `wklej --plik gpw/wklejka.txt`.
 2. Podaj najpierw komunikaty oznaczone jako Twoje (OTWARTA POZYCJA, plan,
    watchlista), potem resztę o wysokiej wadze. Przy każdym: spółka, godzina, rodzaj, tytuł.
@@ -86,20 +94,23 @@ To nie jest ocena, czy komunikat jest dobry czy zły dla kursu.
 5. Gdy komunikat o wysokiej wadze dotyczy otwartej pozycji: powiedz to od razu
    i zaproponuj przeczytanie pełnego komunikatu. Decyzja o wyjściu jest użytkownika.
 
-## Przykład
+## Przykład: prawdziwa lista z espiebi.pap.pl, 16-17.12.2026
 
-Wklejka z 17.12.2026 (watchlista CDR i KGH, otwarta pozycja PKN):
+30 komunikatów, wszystkie spółki rozpoznane. Najważniejsze na górze:
 
 ```
-!! 2026-12-17  8:12  CDR   WYSOKA   wyniki      ESPI CD PROJEKT SPÓŁKA AKCYJNA Raport bieżący nr 41/2026 Szacunkowe wyniki ...  <- watchlista
- ! 2026-12-17  8:31  PKN   średnia  umowa       ESPI ORLEN SPÓŁKA AKCYJNA Raport bieżący nr 87/2026 Zawarcie znaczącej umowy ...  <- OTWARTA POZYCJA
-   2026-12-16 18:40  KGH   niska    wladze      ESPI KGHM POLSKA MIEDŹ SPÓŁKA AKCYJNA Raport bieżący nr 30/2026 Powołanie członka Zarządu  <- watchlista
-UWAGA PKN (OTWARTA POZYCJA): umowa, kontrakt, średnia.
-UWAGA CDR (watchlista): wyniki finansowe, wysoka.
+Wklejono 30 komunikatów: 30 nowych, 0 już było w gpw/komunikaty.json.
+!! 2026-12-16 21:09  KTY   WYSOKA   prognoza    Prognoza wybranych, skonsolidowanych wyników finansowych i operacyjnych na rok 2027
+ ! 2026-12-16 17:07  MNC   średnia  akcjonariat Zawiadomienie o transakcjach w trybie art. 19 MAR
+ ! 2026-12-16 18:37  MRC   średnia  polaczenie  Drugie zawiadomienie akcjonariuszy Mercator Medical S.A. o zamiarze transgranicznego ...
+ ! 2026-12-16 22:02  DBE   średnia  spor        Nieprawomocny wyrok w sporze z Deutsche Bahn
+   2026-12-16 19:08  PHN   niska    obligacje   Podsumowanie subskrypcji i emisja obligacji serii G
 ```
 
-Potem `ryzyko.py sprawdz` dla zlecenia na CDR dopisze ostrzeżenie o
-komunikacie z wynikami (ostrzeżenie, nie blokada).
+Gdy spółka jest na watchliście, w planie, w alertach albo masz otwartą
+pozycję, linia kończy się np. `<- OTWARTA POZYCJA`, a pod listą jest `UWAGA`.
+Potem `ryzyko.py sprawdz` dla zlecenia na KTY dopisze ostrzeżenie o prognozie
+(ostrzeżenie, nie blokada).
 
 ## Zasady
 
