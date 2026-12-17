@@ -1,0 +1,20 @@
+{
+  "name": "trader-gpw",
+  "version": "0.3.0",
+  "description": "Skille do day tradingu na GPW i NewConnect: skaner, moment wejścia, plan wyjścia, wehikuł czasu, budżet z prowizjami, kontrola ryzyka, alerty, wyniki kwartalne i komunikaty ESPI/EBI. Darmowe dane Yahoo, tylko pozycje długie, nigdy nie składa zleceń.",
+  "author": {
+    "name": "TheBitzer"
+  },
+  "license": "MIT",
+  "skills": [
+    "./gpw-skaner",
+    "./gpw-wejscie",
+    "./gpw-wyjscie",
+    "./gpw-wehikul",
+    "./gpw-budzet",
+    "./gpw-ryzyko",
+    "./gpw-alerty",
+    "./gpw-wyniki",
+    "./gpw-komunikaty"
+  ]
+}

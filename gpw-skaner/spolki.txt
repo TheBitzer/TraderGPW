@@ -1,0 +1,701 @@
+# Spółki GPW i NewConnect według Yahoo Finance, 2026-12-16 23:30. TICKER|Nazwa|RYNEK
+06N|Magna Polonia S.A.|GPW
+08N|NFI Octava S.A.|GPW
+11B|11 bit studios S.A.|GPW
+1AT|Atal S.A.|GPW
+3RG|3R Games S.A.|GPW
+4MB|4Mobility Spólka Akcyjna|NC
+4MS|4MASS Spólka Akcyjna|GPW
+7FT|7FIT S.A.|NC
+7LV|7Levels S.A.|NC
+AAT|Alta S.A.|GPW
+ABE|AB S.A.|GPW
+ABK|Abak S.A.|NC
+ABS|Asseco Business Solutions S.A.|GPW
+ACG|AC Spólka Akcyjna|GPW
+ACP|Asseco Poland S.A.|GPW
+ACT|Action S.A.|GPW
+ADV|Adiuvo Investments S.A.|GPW
+ADX|Adatex S.A.|GPW
+AFC|AKCEPT Finance S.A.|NC
+AGL|Agroliga Group Plc|NC
+AGO|Agora S.A.|GPW
+AGP|Agromep S.A.|NC
+AGT|Agroton Public Limited|GPW
+AIN|ABS Investment ASI SA|NC
+AIT|Aiton Caldwell SA|NC
+ALE|Allegro.eu S.A.|?
+ALG|All in! Games S.A.|GPW
+ALI|Altus S.A.|GPW
+ALL|Ailleron S.A.|GPW
+ALR|Alior Bank S.A.|GPW
+AMB|Ambra S.A.|GPW
+AMC|Amica S.A.|GPW
+AME|AME C.XNCO PLN|NC
+ANR|Answear.com S.A.|GPW
+AOL|Analizy Online S.A.|NC
+APA|Apanet S.A.|NC
+APC|Orbiteo ASI SA|NC
+APE|APS Energia SA|GPW
+APL|LC Spólka Akcyjna|GPW
+APN|Aplisens S.A.|GPW
+APR|Auto Partner SA|GPW
+APS|Automatyka-Pomiary-Sterowanie S.A.|NC
+APT|Apator S.A.|GPW
+AQA|Aqua S.A.|NC
+AQU|Aqua Spólka Akcyjna|NC
+ARG|Art Games Studio S.A.|NC
+ARH|Archicom S.A.|GPW
+ARI|Agencja Rozwoju Innowacji Spólka Akcyjna|NC
+ARL|Arlen S.A.|GPW
+ART|Artifex Mundi S.A.|GPW
+ASB|ASBISc Enterprises Plc|GPW
+ASE|Asseco South Eastern Europe S.A.|GPW
+ASM|ASM Group S.A.|GPW
+ASR|Astro S.A.|NC
+AST|Astarta Holding PLC|GPW
+ATA|ATC CARGO S.A.|NC
+ATC|Arctic Paper S.A.|GPW
+ATD|Atende S.A.|GPW
+ATG|ATM Grupa S.A.|GPW
+ATJ|Atomic Jelly S.A.|NC
+ATP|Atlanta Poland S.A.|GPW
+ATR|Atrem S.A.|GPW
+ATS|Atlantis SE|GPW
+ATT|Grupa Azoty S.A.|GPW
+AUX|Auxilia S.A.|NC
+AVE|Advertigo S.A.|NC
+AWM|Airway Medix S.A.|GPW
+AXN|AXN C.XNCO PLN|NC
+AZC|Aztec International S.A.|NC
+BAC|B-act Spolka Akcyjna|NC
+BBD|BBI Development S.A.|GPW
+BBT|BoomBit S.A.|GPW
+BCM|Betacom S.A.|GPW
+BCS|Big Cheese Studio Spolka Akcyjna|GPW
+BCX|Bioceltix S.A.|GPW
+BDF|Bumech Defense Partners S.A.|GPW
+BDX|Budimex SA|GPW
+BEE|beeIN S.A.|NC
+BFM|Best Fashion Media S.A.|NC
+BFT|Benefit Systems S.A.|GPW
+BGD|Biogened S.A.|NC
+BHW|Bank Handlowy w Warszawie S.A.|GPW
+BHX|Binary Helix Spólka Akcyjna|NC
+BIG|BIG C.XNCO PLN|NC
+BIO|BIOTON S.A.|GPW
+BIP|Bio Planet S.A.|GPW
+BKD|Baked Games S.A.|NC
+BLO|Bloober Team SA|GPW
+BLT|Balticon S.A.|NC
+BMC|Bumech S.A.|GPW
+BMX|BioMaxima S.A.|GPW
+BNP|BNP Paribas Bank Polska S.A.|GPW
+BOS|Bank Ochrony Srodowiska S.A.|GPW
+BOW|Bowim S.A.|GPW
+BPC|Black Pearl S.A.|NC
+BPN|Black Point S.A.|NC
+BRO|Browar Czarnków S.A.|NC
+BRP|Black Rose Projects SA|NC
+BRS|Boryszew S.A.|GPW
+BSA|BSA C.XNCO PLN|NC
+BSH|Bridge Solutions Hub S.A.|NC
+BSN|BrainScan Sp. z o. o.|NC
+BST|BEST S.A.|GPW
+BTC|BTC Studios S.A.|NC
+BTF|BTF C.XNCO PLN|NC
+BTK|BizTech Konsulting SA|NC
+CAP|Capitea S.A.|GPW
+CAR|Inter Cars S.A.|GPW
+CAV|Cavatina Holding Spólka Akcyjna|GPW
+CBD|Cannabis Poland S.A.|NC
+CBF|cyber_Folks S.A.|GPW
+CCE|Clean&Carbon Energy S.A.|GPW
+CCR|Constance Care Spolka Akcyjna|NC
+CCS|Cyfrowe Centrum Serwisowe Spólka Akcyjna|NC
+CDL|CDRL S.A.|GPW
+CDR|CD Projekt Red S.A.|GPW
+CEN|Centoro S.A.|NC
+CEZ|CEZ, a. s.|GPW
+CFG|CreativeForge Games S.A.|NC
+CFI|CFI Holding S.A.|GPW
+CFS|Centrum Finansowe S.A.|NC
+CHP|Cherrypick Games S.A.|?
+CIG|CI Games SE|GPW
+CLA|Console Labs S.A.|NC
+CLC|Columbus Energy S.A.|GPW
+CLD|Cloud Technologies S.A.|GPW
+CLE|Coal Energy S.A.|GPW
+CLN|Celon Pharma S.A.|GPW
+CMC|Comeco S.A.|NC
+CMI|CM International S.A.|NC
+CMP|Comp S.A.|GPW
+COG|Cognor Holding S.A.|GPW
+COS|COS C.XNCO PLN|NC
+CPD|CPD S.A.|GPW
+CPI|CPI Europe AG|GPW
+CPL|Comperia.pl S.A.|GPW
+CPR|Compremum S.A.|GPW
+CPS|Cyfrowy Polsat S.A.|GPW
+CRB|Carbon Studio S.A.|NC
+CRC|Carpathia Capital Alternatywna Spolka Inwestycyjna S.A.|NC
+CRI|Creotech Instruments S.A.|GPW
+CRJ|Creepy Jar S.A.|GPW
+CRM|PZ Cormay S.A.|GPW
+CRQ|Creotech Quantum S.A.|GPW
+CSR|Caspar Asset Management S.A.|GPW
+CST|Centoro SA|NC
+CTF|Centurion Finance ASI Spólka Akcyjna|NC
+CTS|City Service SE|GPW
+CTX|Captor Therapeutics Spolka Akcyjna|GPW
+CWA|Consoleway Spolka Akcyjna|NC
+CZT|Czerwona Torebka Spólka Akcyjna|GPW
+DAD|Dadelo S.A.|GPW
+DAT|DataWalk S.A.|GPW
+DBC|Tire Company Debica S.A.|GPW
+DBE|DB Energy S.A.|GPW
+DCR|Decora S.A.|GPW
+DDI|Draw Distance SA|NC
+DEK|Dekpol S.A.|GPW
+DEL|Delko S.A.|GPW
+DFH|DFH C.XNCO PLN|NC
+DGA|DGA Spólka Akcyjna|GPW
+DGE|DRAGO entertainment Spólka Akcyjna|GPW
+DIA|Diagnostyka S.A.|GPW
+DIG|Digital Network SA|GPW
+DIV|DIV C.XNCO PLN|NC
+DKR|Dektra SA|NC
+DMG|Dr. Miele Cosmed Group S.A.|GPW
+DNP|Dino Polska S.A.|GPW
+DNS|Danks Spólka Akcyjna|NC
+DOM|Dom Development S.A.|GPW
+DPG|DPG C.XNCO PLN|NC
+DRF|Dr.Finance S.A.|NC
+DRG|Drageus Games S.A.|NC
+DRZ|DRZ C.XNCO PLN|NC
+DTR|Digitree Group S.A.|GPW
+DTX|DITIX S.A.|NC
+DUA|Duality S.A.|NC
+DVL|Develia S.A.|GPW
+EAH|ESOTIQ & Henderson S.A.|GPW
+EAT|AmRest Holdings SE|GPW
+EBP|Erste Bank Polska S.A.|GPW
+EBX|Ekobox S.A.|NC
+ECB|ECB S.A.|GPW
+ECC|ECC Games S.A.|NC
+ECH|Echo Investment S.A.|GPW
+ECK|Eurosnack S.A.|NC
+ECL|easyCALL.pl S.A.|NC
+ECT|Eco5Tech S.A.|NC
+EDI|ED Invest Spólka Akcyjna|GPW
+EDL|Editel S.A.|NC
+EEE|Beskidzkie Biuro Inwestycyjne S.A.|NC
+EFK|Korporacja Gospodarcza efekt S.A.|GPW
+EGH|Ekopol Górnoslaski Holding S.A.|NC
+EGO|European Defence Group S.A.|GPW
+EGY|EGY C.XNCO PLN|NC
+EHG|Eurohold Bulgaria AD|GPW
+EKP|Elkop Estonia SE|GPW
+EKS|e-Kiosk S.A.|NC
+ELQ|ELQ S.A.|NC
+ELT|Elektrotim S.A.|GPW
+EMP|Emplocity Spolka Akcyjna|NC
+EMS|EMS C.XNCO PLN|NC
+ENA|ENEA S.A.|GPW
+ENE|Centrum Medyczne ENEL-MED S.A.|GPW
+ENG|Energa SA|GPW
+ENI|Energoinstal S.A.|GPW
+ENP|Energoaparatura SA|GPW
+ENT|Enter Air S.A.|GPW
+EQU|Equnico SE|GPW
+ERB|Erbud S.A.|GPW
+ERG|ERG Spólka Akcyjna|GPW
+EST|ENEFI Vagyonkezelo Nyrt.|GPW
+ETL|Eurotel S.A.|GPW
+ETX|Euro-Tax.pl S.A.|NC
+EUC|Europejskie Centrum Odszkodowan S.A.|?
+EUR|Eurocash S.A.|GPW
+EUV|EUV C.XNCO PLN|NC
+EXA|Examobile S.A.|NC
+EXC|Excellence S.A.|NC
+EXM|e-Xim IT S.A.|NC
+FAB|Fabrity S.A.|GPW
+FAR|FAR C.XNCO PLN|NC
+FEE|Feerum S.A.|GPW
+FHB|FoodHub Spolka Akcyjna|GPW
+FHD|Fundusz Hipoteczny DOM S.A.|NC
+FIB|FIB C.XNCO PLN|NC
+FLG|Falcon 1 Green World SA|?
+FON|FON SE|GPW
+FOR|Forever Entertainment S.A.|NC
+FOX|Space Fox Games Spolka Akcyjna|NC
+FPO|Forposta S.A.|NC
+FRB|Forbuild SA|NC
+FRM|Freemind Spolka Akcyjna|NC
+FRO|FERRO S.A.|GPW
+FRW|Frozen Way Spolka Akcyjna|NC
+FSG|Fabryki Sprzetu i Narzedzi Górniczych Grupa Kapitalowa FASING S.A.|GPW
+FTE|Fabryki Mebli FORTE S.A.|GPW
+FVE|Foto Volt Eko Energia S.A.|NC
+GAL|Galvo S.A.|NC
+GAR|GARIN AI S.A.|NC
+GDS|GDS C.XNCO PLN|NC
+GEN|Genomed Spólka Akcyjna|NC
+GHT|GHT C.XNCO PLN|NC
+GIF|Gaming Factory S.A.|GPW
+GKI|Grupa Kapitalowa IMMOBILE S.A.|GPW
+GKS|GKS GieKSa Katowice S.A.|NC
+GME|Gremi Media S.A.|NC
+GMT|Genomtec S.A.|GPW
+GMV|Gamivo S.A.|NC
+GMZ|Grupa Modne Zakupy S.A.|NC
+GNS|Niewiadów Polska Grupa Militarna S.A.|GPW
+GOB|Gobarto S.A.|GPW
+GOL|Golab Spólka Akcyjna|NC
+GOP|Games Operators S.A.|GPW
+GPP|Grupa Pracuj S.A.|GPW
+GPW|Gielda Papierów Wartosciowych w Warszawie S.A.|GPW
+GRC|Grupa RECYKL S.A.|NC
+GRL|GRL C.XNCO PLN|NC
+GRM|Grempco Spólka Akcyjna|NC
+GRN|Grodno Spólka Akcyjna|GPW
+GRX|GreenX Metals Limited|GPW
+GRZ|GRZ C.XNCO PLN|NC
+GTC|Globe Trade Centre S.A.|GPW
+GTF|GO24.pl S.A.|NC
+GTN|Getin Holding S.A.|GPW
+GTS|Geotrans S.A.|NC
+GVT|Grupa Virtus Spolka Akcyjna|GPW
+GX1|GX1 C.XNCO PLN|NC
+HDR|Przedsiebiorstwo Hydrauliki Silowej HYDROTOR S.A.|GPW
+HEL|Helio S.A.|GPW
+HER|HER C.XNCO PLN|NC
+HOR|Hortico S.A.|NC
+HPE|hiPower Energy SA|NC
+HPM|HiProMine S.A.|NC
+HPS|Hydrapres S.A.|NC
+HRC|Grupa HRC Spolka Akcyjna|NC
+HRP|Harper Hygienics S.A.|GPW
+HRS|Herkules S.A.|GPW
+HRT|Hurtimex SA|NC
+HUB|Hub.Tech SA|NC
+HUG|Huuuge, Inc.|GPW
+HYP|HYPE Spolka Akcyjna|NC
+IBC|IBC POLSKA F & P spólka akcyjna|NC
+IBS|Wise Finance SA|GPW
+ICD|Intercapital Property Development ADSIC|NC
+ICE|Medinice S.A.|GPW
+ICG|Ice Code Games S.A.|NC
+IDH|IDH Development S.A.|NC
+IDM|IDM Spólka Akcyjna|GPW
+IFA|Generationis.Ai S.A.|NC
+IFC|IFC C.XWAR PLN|GPW
+IFI|Ifirma SA|GPW
+IFL|IFL C.XNCO PLN|NC
+IFR|Investment Friends SE|GPW
+IGT|Igoria Trade S.A.|NC
+IMC|IMC S.A.|GPW
+IMG|TrustBTC S.A.|NC
+IMP|Imperio Alternatywna Spolka Inwestycyjna S.A.|GPW
+IMS|IMS S.A.|GPW
+INC|INC S.A.|GPW
+ING|ING Bank Slaski S.A.|GPW
+INK|Instal Kraków S.A.|GPW
+INL|Introl S.A.|GPW
+INM|InventionMed S.A.|NC
+INP|Inpro S.A.|GPW
+INS|Indos SA|NC
+INT|Internity S.A.|NC
+IPE|IPOPEMA Securities S.A.|GPW
+IPO|Intersport Polska S.A.|GPW
+IPW|Image Power S.A.|NC
+ISD|ISD C.XNCO PLN|NC
+ITB|Interbud-Lublin S.A.|GPW
+IVE|Investeko S.A.|NC
+IVO|Incuvo S.A.|NC
+IWS|Iron Wolf Studio Spolka Akcyjna|NC
+IZB|IZOBLOK S.A.|GPW
+IZO|Izolacja Jarocin Spolka Akcyjna|GPW
+IZS|Izostal S.A.|GPW
+JJB|Jujubee S.A.|NC
+JRC|JRC Group S.A.|NC
+JRH|JR Holding ASI S.A.|GPW
+JSW|Jastrzebska Spólka Weglowa S.A.|GPW
+JWW|JWW Invest S.A.|GPW
+K2P|Kool2play S.A.|NC
+KBJ|KBJ S.A.|NC
+KCH|Krakchemia S.A.|GPW
+KCI|KCI Spolka Akcyjna|GPW
+KER|Kernel Holding S.A.|GPW
+KGH|KGHM Polska Miedz S.A.|GPW
+KGL|KGL SA|GPW
+KGN|Zespól Elektrocieplowni Wroclawskich KOGENERACJA S.A.|GPW
+KLE|Grupa Klepsydra S.A.|NC
+KLK|KLK C.XNCO PLN|NC
+KLN|KLON Spólka Akcyjna|NC
+KMB|KMB C.XNCO PLN|NC
+KME|Kancelaria Medius S.A.|NC
+KMP|Przedsiebiorstwo Produkcyjno - Handlowe KOMPAP S.A.|GPW
+KOM|Komputronik S.A.|GPW
+KOR|Korbank S.A.|NC
+KPC|Kupiec S.A.|NC
+KPD|Koszalinskie Przedsiebiorstwo Przemyslu Drzewnego Spólka Akcyjna|GPW
+KPI|Kancelaria Prawna-Inkaso WEC Spólka Akcyjna|NC
+KPL|Kino Polska TV Spolka Akcyjna|GPW
+KRK|Krka, d. d.|GPW
+KRU|KRUK Spólka Akcyjna|GPW
+KSG|KSG Agro S.A.|GPW
+KTY|Grupa Kety S.A.|GPW
+KUB|Kubota Spolka Akcyjna|NC
+KVT|Krynica Vitamin S.A.|GPW
+LBT|Libet S.A.|GPW
+LBW|Lubawa S.A.|GPW
+LCN|Labocanna S.A.|NC
+LEG|Legimi S.A.|NC
+LEN|Lena Lighting S.A.|GPW
+LET|Letus Capital S.A.|NC
+LFR|LFR C.XNCO PLN|NC
+LGL|Luna Global S.A.|GPW
+LGT|Logintrade S.A.|NC
+LHD|Lichthund Spólka Akcyjna|NC
+LKD|Lokum Deweloper S.A.|GPW
+LMG|Live Motion Games S.A.|NC
+LMU|Lumina Metals Corp.|GPW
+LPP|LPP SA|GPW
+LRQ|Larq S.A.|GPW
+LSI|LSI Software S.A.|GPW
+LTM|Longterm Games S.A.|NC
+LTX|Lentex S.A.|GPW
+LUD|Ludus S.A.|NC
+LUG|LUG S.A.|NC
+LWB|Lubelski Wegiel Bogdanka S.A.|GPW
+LXB|LexBono S.A.|NC
+M4B|M4B S.A.|NC
+MAB|Mabion S.A.|GPW
+MAD|Madkom SA|NC
+MAK|Makarony Polskie S.A.|GPW
+MAN|ManyDev Studio SE|?
+MAZ|MAZ C.XNCO PLN|NC
+MBF|MBF Group S.A.|NC
+MBK|mBank S.A.|GPW
+MBR|Mo-BRUK S.A.|GPW
+MBW|Marie Brizard Wine & Spirits SA|GPW
+MCD|Mycodern S.A.|NC
+MCI|MCI Capital Alternatywna Spólka Inwestycyjna S.A.|GPW
+MCR|mcr Spolka Akcyjna|GPW
+MDA|MedApp S.A.|NC
+MDB|Medicofarma Biotech SA|NC
+MDG|Medicalgorithmics S.A.|GPW
+MDI|MDI Energia S.A.|GPW
+MDP|Medcamp S.A.|NC
+MDT|MDT C.XNCO PLN|NC
+MDV|Modivo S.A.|GPW
+MEG|Megaron S.A.|GPW
+MER|Mera S.A.|NC
+MEX|Mex Polska S.A.|GPW
+MFD|M Food S.A.|NC
+MFO|MFO S.A.|GPW
+MGS|MGS C.XNCO PLN|NC
+MGT|Mangata Holding S.A.|GPW
+MID|MID C.XNCO PLN|NC
+MIG|MIG C.XNCO PLN|NC
+MIL|Bank Millennium S.A.|GPW
+MIR|Miraculum S.A.|GPW
+MLB|MakoLab Spólka Akcyjna|NC
+MLG|MLP Group S.A.|GPW
+MLK|MLK Foods Public Company LTD|GPW
+MLM|Milisystem S.A.|NC
+MLP|Milkpol Spólka Akcyjna|NC
+MLS|ML System S.A.|GPW
+MLT|Moonlit S.A.|NC
+MMC|MM Conferences S.A.|NC
+MMS|Madmind Studio Spólka Akcyjna|NC
+MNC|Mennica Polska S.A.|GPW
+MND|Mineral Midrange S.A.|NC
+MNS|Mennica Skarbowa S.A.|NC
+MO2|Moliera2 S.A.|NC
+MOC|Molecure S.A.|GPW
+MOL|MOL Magyar Olaj- és Gázipari Nyilvánosan Muködo Részvénytársaság|GPW
+MON|Monnari Trade S.A.|GPW
+MOV|Movie Games S.A.|GPW
+MPY|mPay S.A.|NC
+MQR|MultiQure S.A.|GPW
+MRB|Mirbud S.A.|GPW
+MRC|Mercator Medical S.A.|GPW
+MRD|Medard S.A.|NC
+MRH|Mr Hamburger S.A.|NC
+MRK|Marka S.A.|NC
+MSM|Massmedica S.A.|NC
+MSP|Mostostal Plock S.A.|GPW
+MSW|Mostostal Warszawa S.A.|GPW
+MSZ|Mostostal Zabrze S.A.|GPW
+MTN|Milton Essex Spólka Akcyjna|NC
+MUN|MUN C.XNCO PLN|NC
+MUR|Murapol S.A.|GPW
+MVP|Marvipol Development S.A.|GPW
+MWT|M.W. Trade SA|GPW
+MXC|Maxcom S.A.|GPW
+MXP|Maxipizza SA|NC
+MZA|Muza S.A.|GPW
+NCL|NOCTILUCA SPÓLKA AKCYJNA|GPW
+NEU|NEUCA S.A.|GPW
+NNG|NanoGroup S.A.|GPW
+NOB|Noobz from Poland S.A.|NC
+NOV|NOVINA pozyczkihipoteczne.eu S.A.|NC
+NRS|Neurone Studio S.A.|NC
+NST|Nestmedic S.A.|NC
+NTC|New Tech Capital S.A.|GPW
+NTS|Notoria S.A.|NC
+NTT|NTT System S.A.|GPW
+NTU|Novaturas AB|GPW
+NTV|New Tech Venture S.A.|NC
+NVA|P.A. Nova S.A.|GPW
+NVG|Novavis Group S.A.|GPW
+NVT|Novita S.A.|GPW
+NWA|NWAI Dom Maklerski S.A.|GPW
+NWG|Newag S.A.|GPW
+NXG|Nexity Global S.A.|GPW
+O2T|One2Tribe S.A.|NC
+OBL|Orzel Bialy S.A.|GPW
+ODL|Odlewnie Polskie S.A.|GPW
+OLY|Olymp S.A.|NC
+OML|One More Level S.A.|GPW
+ONC|ONICO S.A.|NC
+OND|Onde S.A.|GPW
+ONE|One Solution S.A.|NC
+ONO|onesano S.A.|GPW
+OPG|CPI FIM SA|GPW
+OPI|Optigis S.A.|NC
+OPL|Orange Polska S.A.|GPW
+OPM|OPTeam Spólka Akcyjna|GPW
+OPN|Oponeo.pl S.A.|GPW
+ORG|ORGANIC Farma Zdrowia S.A.|NC
+ORL|Orzel Spolka Akcyjna|NC
+ORO|ORBITEO ASI S.A.|NC
+OTM|Zaklady Przemyslu Cukierniczego Otmuchów S.A.|GPW
+OTS|OT Logistics S.A.|GPW
+OUT|Outdoorzy S.A.|NC
+OVI|Ovid Works S.A.|NC
+P24|Present24 S.A.|NC
+P2B|Planet B2B S.A.|NC
+P2C|Play2Chill S.A.|NC
+PAC|PAC C.XNCO PLN|NC
+PAS|Passus S.A.|GPW
+PAT|Patentus S.A.|GPW
+PBF|PBS Finanse S.A.|GPW
+PBG|PBG S.A.|?
+PBX|Pekabex S.A.|GPW
+PCE|Grupa Azoty Zaklady Chemiczne Police S.A.|GPW
+PCF|PCF Group Spólka Akcyjna|GPW
+PCO|Pepco Group N.V.|GPW
+PCR|PCC Rokita SA|GPW
+PCX|PCC Exol S.A.|GPW
+PDG|Pyramid Games S.A.|NC
+PEN|Photon Energy N.V.|GPW
+PEO|Bank Polska Kasa Opieki S.A.|GPW
+PEP|Polenergia S.A.|GPW
+PGE|PGE Polska Grupa Energetyczna S.A.|GPW
+PGG|PGG C.XNCO PLN|NC
+PGH|PGH C.XNCO PLN|NC
+PGM|PMPG Polskie Media SA|GPW
+PGV|PGF Polska Grupa Fotowoltaiczna Spolka Akcyjna|GPW
+PHN|Polski Holding Nieruchomosci S.A.|GPW
+PHR|Pharmena S.A.|GPW
+PHX|PHX C.XNCO PLN|NC
+PIT|Polaris IT Group S.A.|NC
+PJP|PJP Makrum S.A.|GPW
+PKN|Orlen S.A.|GPW
+PKO|Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna|GPW
+PKP|Pkp Cargo S.A.|GPW
+PLI|Platige Image S.A.|NC
+PLM|Polman S.A.|NC
+PLT|Plot Twist SA|NC
+PLW|PlayWay S.A.|GPW
+PLZ|Plaza Centers N.V.|GPW
+PNT|Pointpack S.A.|NC
+PPS|Pepees S.A.|GPW
+PRA|Prime Alternatywna Spolka Inwestycyjna Spolka Akcyjna|NC
+PRE|President Studio S.A.|NC
+PRH|PRH C.XNCO PLN|NC
+PRI|NPL Nova S.A.|GPW
+PRM|Prochem S.A.|GPW
+PRN|Partner-Nieruchomosci S.A.|NC
+PRO|A.P.N. Promise S.A.|NC
+PRS|Prymus S.A.|NC
+PRT|Protektor S.A.|GPW
+PTG|Poltreg S.A.|GPW
+PTN|Poltronic S.A.|NC
+PTW|Polskie Towarzystwo Wspierania Przedsiebiorczosci S.A.|GPW
+PWX|Polwax S.A.|GPW
+PXM|Polimex-Mostostal S.A.|GPW
+PZU|Powszechny Zaklad Ubezpieczen SA|GPW
+QCR|QCR C.XNCO PLN|NC
+QNA|QNA Technology S.A.|GPW
+QNT|Quantum software S.A.|GPW
+QRS|Quercus TFI S.A.|GPW
+QUB|QubicGames S.A.|NC
+RAF|Fabryka Obrabiarek RAFAMET S.A.|GPW
+RAY|RAY C.XNCO PLN|NC
+RBS|Robinson Europe S.A.|NC
+RBW|Rainbow Tours S.A.|GPW
+RCA|Rocca S.A.|NC
+RCW|Ruch Chorzów S.A.|NC
+RDG|Read-Gene S.A.|NC
+RDN|Redan S.A.|?
+REX|Rex Concepts S.A.|GPW
+RHD|Reinhold Europe AB (publ)|GPW
+RKG|RKG C.XNCO PLN|NC
+RLP|Relpol S.A.|GPW
+RMK|Remak-Energomontaz S.A.|GPW
+RNC|REINO Capital S.A.|GPW
+RND|Render Cube S.A.|GPW
+RNK|Rank Progress S.A.|GPW
+ROB|Robyg S.A.|GPW
+RPC|Zaklady Magnezytowe ROPCZYCE S.A.|GPW
+RRH|RRH Group S.A.|NC
+RSG|Red Square Games S.A.|NC
+RSP|Remor Solar Polska S.A.|NC
+RST|Road Studio Spólka Akcyjna|NC
+RVU|Ryvu Therapeutics S.A.|GPW
+RWL|Rawlplug S.A.|GPW
+S2B|Syn2bio S.A.|GPW
+S4E|S4E S.A.|NC
+SAN|Banco Santander, S.A.|GPW
+SBE|SoftBlue SA|NC
+SCP|Scope Fluidics S.A.|GPW
+SCS|Stem Cells Spin S.A.|NC
+SCW|Scanway S.A.|GPW
+SDS|SDS Optic Spolka Akcyjna|NC
+SED|Sedivio S.A.|NC
+SEK|Seko S.A.|GPW
+SEL|Selena FM S.A.|GPW
+SEV|Sevenet S.A.|NC
+SFD|SFD S.A.|NC
+SFG|AS Silvano Fashion Group|GPW
+SFS|Sfinks Polska S.A.|GPW
+SGD|SGD C.XNCO PLN|NC
+SGN|Sygnity S.A.|GPW
+SHD|Soho Development S.A.|GPW
+SHG|Starhedge S.A.|GPW
+SHO|Shoper SA|?
+SIM|SimFabric S.A.|GPW
+SIN|Solar Innovation S.A.|NC
+SKA|Fabryka Farb i Lakierów Sniezka SA|GPW
+SKH|Skarbiec Holding S.A.|GPW
+SKL|Skyline Investment S.A.|GPW
+SKN|Sakana S.A.|NC
+SKY|SKY C.XNCO PLN|NC
+SLV|Selvita S.A.|GPW
+SMT|Simteract S.A.|NC
+SNG|Synerga.Fund S.A.|NC
+SNK|Sanok Rubber Company Spólka Akcyjna|GPW
+SNN|Sunway Network S.A.|NC
+SNT|Synektik Spólka Akcyjna|GPW
+SNW|Sanwil Holding Spólka Akcyjna|GPW
+SNX|Sunex S.A.|GPW
+SOK|SONKA S.A.|NC
+SON|Sonel S.A.|GPW
+SPH|Sopharma AD|GPW
+SPR|Spyrosoft Spólka Akcyjna|GPW
+STA|Starward Industries Spólka Akcyjna|NC
+STD|Standrew S.A.|NC
+STF|Stalprofil S.A.|GPW
+STP|Stalprodukt S.A.|GPW
+STS|Satis Group S.A.|GPW
+STX|Stalexport Autostrady S.A.|GPW
+SUN|Suntech S.A.|NC
+SVE|Synthaverse S.A.|GPW
+SWG|Seco/Warwick S.A.|GPW
+SWM|Software Mansion S.A.|NC
+SYG|Sygnis SA|NC
+SZR|SZAR Spólka Akcyjna|NC
+TAR|Tarczynski S.A.|GPW
+TBL|T-Bull S.A.|GPW
+TCR|TCR C.XNCO PLN|NC
+TEC|TEC C.XNCO PLN|NC
+TEN|Ten Square Games S.A.|GPW
+TGG|Triggo S.A.|NC
+TGS|True Games Syndicate S.A.|NC
+THD|The Dust S.A.|NC
+THG|TenderHut S.A.|GPW
+THS|THS C.XNCO PLN|NC
+TLG|Przedsiebiorstwa Telekomunikacyjnego TELGAM S.A.|NC
+TLO|Telesto S.A.|NC
+TLS|Telestrada SA|NC
+TLX|Talex S.A.|GPW
+TME|Termoexpert Spólka Akcyjna|NC
+TMP|Telemedycyna Polska S.A.|NC
+TMR|Tatry mountain resorts, a.s.|GPW
+TNT|TNTPROENR|?
+TOA|TOYA S.A.|GPW
+TOR|Torpol S.A.|GPW
+TOS|Tamex Obiekty Sportowe S.A.|NC
+TOW|Tower Investments S.A.|GPW
+TPE|TAURON Polska Energia S.A.|GPW
+TRI|Triton Development S.A.|GPW
+TRK|Trakcja S.A.|GPW
+TRN|Trans Polonia S.A.|GPW
+TRR|Termo-Rex S.A.|GPW
+TRX|TREX S.A.|NC
+TSG|Tesgas S.A.|GPW
+TXN|Tax-Net S.A.|NC
+TXT|Text S.A.|GPW
+UCG|UniCredit S.p.A.|GPW
+UFC|Unified Factory S.A.|NC
+UFG|UF GAMES S.A.|NC
+ULG|Ultimate Games S.A.|GPW
+ULM|ULMA Construccion Polska S.A.|GPW
+UNF|Unfold.vc ASI S.A.|GPW
+UNI|UNIBEP S.A.|GPW
+UNT|Unimot S.A.|GPW
+UNV|Universe Spólka Akcyjna|NC
+URT|Urteste S.A.|GPW
+VAI|VAI C.XNCO PLN|NC
+VAR|VARSAV Game Studios S.A.|NC
+VDS|ViDiS S.A.|NC
+VEE|Vee S.A.|NC
+VER|MPL Verbum S.A.|NC
+VFA|VFA C.XNCO PLN|NC
+VGO|VIGO Photonics S.A.|GPW
+VIN|Gielda Praw Majatkowych Vindexus Spolka Akcyjna|GPW
+VIV|Euroinvestment S.A.|NC
+VLT|VOOLT Spólka Akcyjna|NC
+VMX|VMX C.XNCO PLN|NC
+VOT|Votum S.A.|GPW
+VOX|Voxel S.A.|GPW
+VRB|Verbicom S.A.|NC
+VRC|Vercom S.A.|GPW
+VRG|VRG S.A.|GPW
+VVD|Vivid Games S.A.|GPW
+WAS|Wasko S.A.|GPW
+WEN|Wise Energy S.A.|GPW
+WFI|WISE Finance S.A.|GPW
+WHH|Werth-Holz S.A.|NC
+WIK|Wikana S.A.|GPW
+WLI|WLI C.XNCO PLN|NC
+WLT|Wielton S.A.|GPW
+WOD|WODKAN Przedsiebiorstwo Wodociagów i Kanalizacji S.A.|NC
+WPL|Wirtualna Polska Holding S.A.|GPW
+WPR|Woodpecker.co S.A.|GPW
+WRL|Wierzyciel S.A.|NC
+WTN|Wittchen S.A.|GPW
+WWL|Wawel S.A.|GPW
+WXF|Warimpex Finanz- und Beteiligungs AG|GPW
+XBS|XBS PRO-LOG S.A.|NC
+XDD|XDD C.XNCO PLN|NC
+XPL|Xplus S.A.|GPW
+XTB|XTB S.A.|GPW
+XTP|XTPL S.A.|GPW
+YAN|Yanosik S.A.|GPW
+YBS|YBS S.A.|NC
+YOS|Yoshi Innovation S.A.|NC
+YRL|yarrl S.A.|GPW
+ZAB|Zabka Group S.A.|GPW
+ZAP|Zaklady Azotowe Pulawy S.A.|GPW
+ZEN|Zeneris Projekty S.A.|NC
+ZEP|ZE PAK SA|GPW
+ZMT|Zamet S.A.|GPW
+ZRE|Zaklad Budowy Maszyn ZREMB - Chojnice S.A.|GPW
+ZRX|Zortrax S.A.|NC
+ZUE|ZUE S.A.|GPW
+ZUK|Zaklady Urzadzen Kotlowych "Staporków" S.A.|GPW

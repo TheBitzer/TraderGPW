@@ -1,0 +1,19 @@
+{
+  "budzet": 10000,
+  "max_strata_na_transakcje_zl": 100,
+  "max_strata_dzienna_zl": 300,
+  "max_transakcji_dziennie": 3,
+  "rezerwa_gotowki_proc": 10,
+  "max_pozycja_proc": 75,
+  "max_zlecenie_zl": 8000,
+  "min_zlecenie_zl": 100,
+  "prowizja_proc": 0.39,
+  "prowizja_min_zl": 5.0,
+  "min_reward_risk": 1.0,
+  "max_udzial_w_obrocie_proc": 5,
+  "wymagaj_stopu": true,
+  "no_entries_before": "09:15",
+  "no_entries_after": "16:20",
+  "flat_by": "16:45",
+  "zablokowane": []
+}
