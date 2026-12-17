@@ -40,6 +40,12 @@ od 9:00 do chwili skanu, w tym choć jedną w range. Mniej = zbyt rzadki handel.
 Po no_entries_after (16:20 w gpw/config.json) nie skanuje: nowe wejścia już
 nie mają sensu. --o HH:MM przycina zegar (np. przegląd dnia po sesji).
 
+Komunikaty ESPI/EBI (dzienny i orb): lista skopiowana z serwisu z komunikatami, wiersze
+"DD.MM.RRRR GG:MMSPÓŁKA: tytuł", w gpw/komunikaty.txt (albo --komunikaty PLIK, '-' = stdin).
+Skaner przypisuje je do spółek po nazwie (komunikaty-aliasy.txt dla skrótów typu ORANGEPL),
+bierze te z ostatnich --komunikaty-dni (5) i dopisuje do trafień hits[].komunikaty; PO SESJI
+znaczy opublikowany od 17:00 sesji, z której są ceny setupu. Nie ocenia treści komunikatów.
+
 Zapis: gpw/watchlista.json (mode, as_of, scanned, hits[].symbol ...), który
 czytają gpw-wejscie i (w przyszłości) newsy.
 Kody wyjścia: 0 = są trafienia, 1 = brak trafień albo błąd.
@@ -50,7 +56,9 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rynek as R  # noqa: E402
@@ -59,6 +67,8 @@ SPARK_MAX = 20
 PAUZA = 0.3
 TU = os.path.dirname(os.path.abspath(__file__))
 LISTA_SKILLA = os.path.join(TU, "spolki.txt")
+KOM_DOMYSLNY = "gpw/komunikaty.txt"
+KOM_ALIASY = os.path.join(TU, "komunikaty-aliasy.txt")
 MIC = {"XWAR": "GPW", "XNCO": "NC"}
 
 
@@ -328,9 +338,15 @@ def cmd_dzienny(a):
     postep(a, "zamknięcia dzienne dla %d spółek (%d zapytań spark)..." % (len(symbole), -(-len(symbole) // SPARK_MAX)))
     dane, bledy = pobierz_spark([t for t, _ in symbole], "3mo", "1d", a)
     hity, licz, ostatnia = skan_dzienny(dane, symbole, teraz, a.min_cena, a.min_obrot)
+    kom, info = czytaj_komunikaty(a), None
+    if kom is not None:
+        ref = koniec_sesji_utc(ostatnia) if ostatnia else teraz
+        info = oznacz_komunikaty(hity, kom, indeks_nazw(a), ref, teraz, a.komunikaty_dni)
     doc = {"created_by": "gpw-skaner", "mode": "dzienny", "as_of": R.iso(teraz),
            "last_session": ostatnia.isoformat() if ostatnia else None, "counts": licz, "failed_requests": bledy,
            "hits": hity}
+    if info is not None:
+        doc["komunikaty"] = info
     if not a.bez_zapisu:
         R.zapisz_json(a.zapisz, doc)
     if a.json:
@@ -342,6 +358,7 @@ def cmd_dzienny(a):
                                  R.zl(a.min_obrot, 0), licz["krótkie"], licz["przeskanowane"]))
     if bledy:
         print("CZĘŚCIOWY: %d zapytań się nie udało." % bledy)
+    pokaz_komunikaty_podsumowanie(info, a.komunikaty_dni)
     if not hity:
         print("Żaden wykres nie spełnił reguł.")
         return 1
@@ -349,10 +366,160 @@ def cmd_dzienny(a):
     for h in hity[:a.pokaz]:
         print("  %-5s %-3s %12s  %s" % (h["symbol"], h["rynek"], R.zl(h["close"]),
                                         ", ".join(NAZWY[t] for t in h["setups"])))
+        pokaz_komunikaty_hitu(h)
     if len(hity) > a.pokaz:
         print("  ... i %d więcej w %s (--pokaz N)." % (len(hity) - a.pokaz, a.zapisz))
     print("Skan to lista wykresów spełniających regułę, a nie lista spółek do kupienia.")
     return 0
+
+
+# ---------------------------------------------------------------- komunikaty ESPI/EBI
+
+KOM_WIERSZ = re.compile(r"^\s*(\d{2})\.(\d{2})\.(\d{4})\s*(\d{2}):(\d{2})\s*(.+?):\s+(.+?)\s*$")
+KOM_STOP = {"sa", "se", "nv", "ag", "ad", "plc", "spolka", "akcyjna", "asi", "ltd", "limited", "inc", "nyrt",
+            "as", "ab", "kft", "w", "restrukturyzacji", "likwidacji", "upadlosci"}
+
+
+def tokeny_nazwy(nazwa):
+    """'KGHM POLSKA MIEDŹ SA' -> ('kghm', 'polska', 'miedz'): bez ogonków, kropek i form prawnych."""
+    t = nazwa.lower().replace("ł", "l")
+    t = "".join(z for z in unicodedata.normalize("NFKD", t) if not unicodedata.combining(z))
+    t = re.sub(r"[^a-z0-9 ]", " ", t.replace(".", ""))
+    return tuple(w for w in t.split() if len(w) > 1 and w not in KOM_STOP)
+
+
+def parsuj_komunikaty(tekst):
+    """Lista skopiowana z serwisu ESPI/EBI: 'DD.MM.RRRR GG:MMSPÓŁKA: tytuł' w wierszu.
+    -> [{"utc", "spolka", "tytul"}]; wiersze w innym formacie są pomijane."""
+    out = []
+    for w in tekst.splitlines():
+        m = KOM_WIERSZ.match(w)
+        if not m:
+            continue
+        d, mies, rok, g, mi, spolka, tytul = m.groups()
+        try:
+            lok = datetime.datetime(int(rok), int(mies), int(d), int(g), int(mi))
+        except ValueError:
+            continue
+        out.append({"utc": R.z_warszawy(lok), "spolka": spolka.strip(), "tytul": tytul})
+    return out
+
+
+def _zawiera(krotsze, dluzsze):
+    """Każde słowo krótszej nazwy jest słowem dłuższej (albo jego początkiem, od 5 liter: KOGENERA)."""
+    return all(any(k == d or (len(k) >= 5 and d.startswith(k)) for d in dluzsze) for k in krotsze)
+
+
+def czytaj_aliasy(sciezka=KOM_ALIASY):
+    """{tokeny nazwy: TICKER} z pliku NAZWA|TICKER (# = komentarz)."""
+    out = {}
+    if os.path.exists(sciezka):
+        with open(sciezka, encoding="utf-8") as fh:
+            for w in fh:
+                w = w.strip()
+                if w and not w.startswith("#") and "|" in w:
+                    n, t = w.rsplit("|", 1)
+                    out[tokeny_nazwy(n)] = t.strip().upper()
+    return out
+
+
+def dopasuj_spolke(nazwa, indeks, aliasy=None):
+    """Ticker spółki z komunikatu albo None. indeks: [(TICKER, tokeny nazwy)].
+    Najpierw alias, potem zgodność całej nazwy lub tickera, potem zawieranie z najmniejszą liczbą
+    nadmiarowych słów; remis = niejednoznaczne, więc bez przypisania."""
+    k = tokeny_nazwy(nazwa)
+    if not k:
+        return None
+    if aliasy and k in aliasy:
+        return aliasy[k]
+    najl, kto = None, []
+    for t, n in indeks:
+        if k == n or k == (t.lower(),):
+            ocena = 0
+        elif n and _zawiera(k, n):
+            ocena = 1 + len(n) - len(k)
+        elif n and _zawiera(n, k):
+            ocena = 1 + len(k) - len(n)
+        else:
+            continue
+        if najl is None or ocena < najl:
+            najl, kto = ocena, [t]
+        elif ocena == najl:
+            kto.append(t)
+    return kto[0] if len(kto) == 1 else None
+
+
+def czytaj_komunikaty(a):
+    """Komunikaty z --komunikaty (domyślnie gpw/komunikaty.txt, '-' = stdin) albo None, gdy pliku brak."""
+    p = a.komunikaty
+    if p == "-":
+        return parsuj_komunikaty(sys.stdin.read())
+    if not p or not os.path.exists(p):
+        if p and p != KOM_DOMYSLNY:
+            raise SkanerError("brak pliku komunikatów %s" % p)
+        return None
+    with open(p, encoding="utf-8") as fh:
+        return parsuj_komunikaty(fh.read())
+
+
+def indeks_nazw(a):
+    try:
+        return [(t, tokeny_nazwy(n)) for t, n, _ in czytaj_liste(domyslna_lista(a))]
+    except SkanerError:
+        return []
+
+
+def oznacz_komunikaty(hity, kom, indeks, ref_utc, teraz_utc, dni):
+    """Dopisuje hits[].komunikaty z ostatnich `dni` dni (do teraz). po_sesji = opublikowany od
+    ref_utc (17:00, aukcja zamknięcia sesji, z której są ceny setupu), więc nie ma go w tej cenie."""
+    od = teraz_utc - datetime.timedelta(days=dni)
+    mapa, niedop, aliasy = {}, set(), czytaj_aliasy()
+    for k in kom:
+        if not (od <= k["utc"] <= teraz_utc):
+            continue
+        t = dopasuj_spolke(k["spolka"], indeks, aliasy)
+        if t:
+            mapa.setdefault(t, []).append(k)
+        else:
+            niedop.add(k["spolka"])
+    z = 0
+    for h in hity:
+        lista = sorted(mapa.get(h["symbol"], []), key=lambda k: k["utc"], reverse=True)
+        if lista:
+            z += 1
+            h["komunikaty"] = [{"czas": R.do_warszawy(k["utc"]).strftime("%Y-%m-%d %H:%M"), "spolka": k["spolka"],
+                                "tytul": k["tytul"], "po_sesji": k["utc"] >= ref_utc} for k in lista]
+    czasy = [k["utc"] for k in kom]
+    return {"wczytane": len(kom), "w_oknie": sum(len(v) for v in mapa.values()),
+            "spolki_dopasowane": len(mapa), "spolki_niedopasowane": len(niedop),
+            "nazwy_niedopasowane": sorted(niedop), "trafienia_z_komunikatem": z,
+            "od": R.do_warszawy(min(czasy)).strftime("%Y-%m-%d %H:%M") if czasy else None,
+            "do": R.do_warszawy(max(czasy)).strftime("%Y-%m-%d %H:%M") if czasy else None,
+            "najnowszy_przed_ref": bool(czasy) and max(czasy) < ref_utc}
+
+
+def koniec_sesji_utc(d):
+    return R.z_warszawy(datetime.datetime.combine(d, datetime.time(17, 0)))
+
+
+def pokaz_komunikaty_podsumowanie(info, dni):
+    if info is None:
+        return
+    print("Komunikaty ESPI/EBI: wczytano %d (%s - %s); z ostatnich %d dni przypisano do %d spółek, "
+          "%d nazw bez jednoznacznej spółki; trafień z komunikatem: %d." % (
+              info["wczytane"], info["od"] or "?", info["do"] or "?", dni, info["spolki_dopasowane"],
+              info["spolki_niedopasowane"], info["trafienia_z_komunikatem"]))
+    if info["najnowszy_przed_ref"]:
+        print("Uwaga: najnowszy komunikat jest sprzed zamknięcia sesji; lista może być nieaktualna.")
+
+
+def pokaz_komunikaty_hitu(h, ile=2):
+    for k in (h.get("komunikaty") or [])[:ile]:
+        print("         %s %s%s: %s" % ("ESPI/EBI", k["czas"][8:10] + "." + k["czas"][5:7] + " " + k["czas"][11:],
+                                       " (PO SESJI)" if k["po_sesji"] else "", k["tytul"][:110]))
+    reszta = len(h.get("komunikaty") or []) - ile
+    if reszta > 0:
+        print("         ... i %d więcej komunikatów w pliku watchlisty." % reszta)
 
 
 # ---------------------------------------------------------------- orb
@@ -492,9 +659,15 @@ def cmd_orb(a):
 
     hity, licz = skan_orb(etap1, symbole, dzien, cut, a.or_minut, a.min_pokrycie, a.min_cena, potwierdz,
                           a.max_potwierdzen)
+    kom, info = czytaj_komunikaty(a), None
+    if kom is not None:
+        ref = koniec_sesji_utc(R.poprzednie_sesje(dzien, 1)[0])
+        info = oznacz_komunikaty(hity, kom, indeks_nazw(a), ref, R.z_warszawy(cut), a.komunikaty_dni)
     doc = {"created_by": "gpw-skaner", "mode": "orb", "as_of": R.iso(R.z_warszawy(cut)),
            "date": dzien.isoformat(), "or_minutes": a.or_minut, "counts": licz, "failed_requests": bledy,
            "hits": hity}
+    if info is not None:
+        doc["komunikaty"] = info
     if not a.bez_zapisu:
         R.zapisz_json(a.zapisz, doc)
     if a.json:
@@ -512,6 +685,7 @@ def cmd_orb(a):
               "sprawdza wszystkich)." % (licz["pominiete"], a.max_potwierdzen))
     if bledy or licz["bledy_v8"]:
         print("CZĘŚCIOWY: %d zapytań spark i %d wykresów v8 się nie udało." % (bledy, licz["bledy_v8"]))
+    pokaz_komunikaty_podsumowanie(info, a.komunikaty_dni)
     if not hity:
         print("Żaden wykres nie zamknął świecy nad swoim opening range do %s." % R.gg(cut.time()))
         return 1
@@ -521,6 +695,7 @@ def cmd_orb(a):
         print("  %5s  %-5s %-3s %12s  range %s-%s  %s nad" % (
             h["at"], h["symbol"], h["rynek"], R.zl(h["price"]), R.liczba(h["or_low"]), R.liczba(h["or_high"]),
             R.proc(h["pct_over"])))
+        pokaz_komunikaty_hitu(h)
     if len(hity) > a.pokaz:
         print("  ... i %d więcej w %s (--pokaz N)." % (len(hity) - a.pokaz, a.zapisz))
     print("Późniejsze wybicie jest bliżej obecnej ceny. Skan to lista wykresów spełniających regułę, "
@@ -552,6 +727,10 @@ def main(argv=None):
         p.add_argument("--limit", type=int, help="tylko pierwsze N spółek z listy")
         p.add_argument("--min-cena", type=float, default=1.0)
         p.add_argument("--pokaz", type=int, default=40)
+        p.add_argument("--komunikaty", default=KOM_DOMYSLNY, metavar="PLIK",
+                       help="lista komunikatów ESPI/EBI skopiowana z serwisu ('-' = stdin; domyślnie %s, "
+                            "jeśli istnieje)" % KOM_DOMYSLNY)
+        p.add_argument("--komunikaty-dni", type=int, default=5, help="komunikaty z ostatnich N dni (5)")
 
     p = sub.add_parser("spolki", help="odśwież listę spółek GPW i NewConnect")
     wspolne(p, "gpw/spolki.txt")

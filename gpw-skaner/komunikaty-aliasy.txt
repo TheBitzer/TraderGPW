@@ -1,0 +1,15 @@
+# Nazwy spółek z komunikatów ESPI/EBI, których skaner nie dopasuje sam do nazwy z Yahoo.
+# NAZWA Z KOMUNIKATU|TICKER. Wielkość liter, ogonki, kropki i "S.A." nie mają znaczenia.
+# Gdy w podsumowaniu skanu rośnie liczba "nazw bez jednoznacznej spółki", dopisz je tutaj.
+ATLANTAPL|ATP
+BANK PEKAO|PEO
+INSTALKRK|INK
+INTERCARS|CAR
+KPPD|KPD
+LW BOGDANKA|LWB
+MBWS|MBW
+MENNICA|MNC
+MOSTALZAB|MSZ
+ORANGEPL|OPL
+PKO BANK POLSKI|PKO
+SANOK RC|SNK

@@ -103,6 +103,47 @@ class Skaner(WKatalogu):
         w_trakcie = S.R.parsuj_teraz("2026-12-16 12:00")
         self.assertEqual(S.zamkniecia_dzienne(s, w_trakcie)[-1][0].isoformat(), "2026-12-15")
 
+    KOMUNIKATY = (
+        "    17.12.2026 07:10Zabka: Ogłoszenie o zwołaniu Nadzwyczajnego Walnego Zgromadzenia Zabka Group\n"
+        "    16.12.2026 21:09KETY: Prognoza wybranych, skonsolidowanych wyników na rok 2027\n"
+        "    16.12.2026 15:29KGHM POLSKA MIEDŹ SA: Główne założenia Budżetu na rok 2027\n"
+        "    16.12.2026 14:09PGE POLSKA GRUPA ENERGETYCZNA S.A.: Informacja o transakcjach w trybie art. 19 MAR\n"
+        "    04.12.2026 13:15PKO BANK POLSKI S.A.: Daty przekazywania raportów okresowych w 2027 r.\n"
+        "    16.12.2026 16:45MENNICA: Zamówienie znacznej wartości\n"
+        "    16.12.2026 16:00ENERGY S.A.: Zawarcie umowy\n"
+        "śmieci bez daty\n")
+
+    def test_dopasowanie_nazw_z_komunikatow(self):
+        idx = [(t, S.tokeny_nazwy(n)) for t, n, _ in S.czytaj_liste(S.LISTA_SKILLA)]
+        al = S.czytaj_aliasy()
+        for nazwa, t in [("Zabka", "ZAB"), ("KETY", "KTY"), ("KOGENERA", "KGN"), ("BUMECH S.A.", "BMC"),
+                         ("BUMECH DEFENSE PARTNERS S.A.", "BDF"), ("KGHM POLSKA MIEDŹ SA", "KGH"),
+                         ("cyber_Folks S.A.", "CBF"), ("PKP CARGO S.A. W RESTRUKTURYZACJI", "PKP"),
+                         ("ORLEN S.A.", "PKN"), ("PKO BANK POLSKI S.A.", "PKO"), ("MENNICA", "MNC"),
+                         ("ENERGY S.A.", None)]:
+            self.assertEqual(S.dopasuj_spolke(nazwa, idx, al), t, nazwa)
+
+    def test_dzienny_z_komunikatami(self):
+        os.makedirs("gpw")
+        with open("gpw/komunikaty.txt", "w", encoding="utf-8") as fh:
+            fh.write(self.KOMUNIKATY)
+        kod, out, _ = uruchom(S, ["dzienny", "--symbole", self.W20, "--teraz", "2026-12-17 08:05",
+                                  "--offline", nagranie("dzienny-2026-12-16.json.gz")])
+        self.assertEqual(kod, 0)
+        doc = czytaj("gpw/watchlista.json")
+        self.assertEqual(doc["komunikaty"]["wczytane"], 7)
+        hity = {h["symbol"]: h for h in doc["hits"]}
+        kty = hity["KTY"]["komunikaty"]
+        self.assertEqual((kty[0]["czas"], kty[0]["po_sesji"]), ("2026-12-16 21:09", True))
+        self.assertFalse(hity["KGH"]["komunikaty"][0]["po_sesji"])
+        self.assertNotIn("komunikaty", hity["PKO"])          # starszy niż 5 dni
+        self.assertIn("(PO SESJI): Prognoza", out)
+
+    def test_bez_pliku_komunikatow_bez_zmian(self):
+        uruchom(S, ["dzienny", "--symbole", self.W20, "--teraz", "2026-12-16 18:00",
+                    "--offline", nagranie("dzienny-2026-12-16.json.gz")])
+        self.assertNotIn("komunikaty", czytaj("gpw/watchlista.json"))
+
     def test_setupy_na_zamknieciach(self):
         c = [100.0] * 30 + [101.0]
         self.assertIn("wybicie_20d", S.setupy(c)[0])

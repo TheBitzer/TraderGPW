@@ -38,7 +38,8 @@ python3 "${CLAUDE_SKILL_DIR}/skaner.py" orb --o 16:20                  # przegl�
 Flagi: `--symbole`, `--watchlista PLIK`, `--rynek wszystkie|GPW|NC`,
 `--limit N`, `--min-cena 1`, `--pokaz N`, `--json`, `--bez-zapisu`,
 `--teraz "2026-12-16 10:15"` (czas warszawski), `--offline PLIK` (nagranie
-odpowiedzi Yahoo), `--nagraj PLIK`. Dzienny: `--min-obrot 500000` (zł).
+odpowiedzi Yahoo), `--nagraj PLIK`, `--komunikaty PLIK` (domyślnie
+`gpw/komunikaty.txt`, `-` = stdin), `--komunikaty-dni 5`. Dzienny: `--min-obrot 500000` (zł).
 ORB: `--or-minut 15`, `--min-pokrycie 0.6`, `--max-potwierdzen 100`.
 Kod wyjścia 0, gdy są trafienia, 1 gdy ich nie ma albo skan się nie udał.
 
@@ -50,6 +51,8 @@ Kod wyjścia 0, gdy są trafienia, 1 gdy ich nie ma albo skan się nie udał.
 | `gpw/spolki.txt` | odświeżona lista po `spolki`; ma pierwszeństwo przed listą startową |
 | `gpw/watchlista.json` | wynik `dzienny` i `orb`: `mode`, `as_of`, `counts`, `hits[]`; gpw-wejscie czyta `hits[].symbol` |
 | `gpw/config.json` | `no_entries_after` (domyślnie 16:20) dla `orb` |
+| `gpw/komunikaty.txt` | lista komunikatów ESPI/EBI wklejona przez użytkownika; czytana, jeśli istnieje |
+| `komunikaty-aliasy.txt` (w tym folderze) | `NAZWA Z KOMUNIKATU\|TICKER` dla skrótów typu ORANGEPL, MENNICA |
 
 ## Lista spółek
 
@@ -98,6 +101,27 @@ z NewConnect) odpadają jako "rzadki handel": na nich stop może się wykonać
 daleko od planu. Przed 9:20, w dzień bez sesji i po `no_entries_after`
 (16:20) skaner tylko mówi dlaczego i nic nie zapisuje. Kalendarz GPW
 (święta, Wielki Piątek, Boże Ciało, 24 i 31 grudnia) liczy sam.
+
+## Komunikaty ESPI/EBI
+
+Gdy użytkownik wklei listę komunikatów (wiersze `DD.MM.RRRR GG:MMSPÓŁKA:
+tytuł`, tak jak kopiują się z serwisów z komunikatami), zapisz ją bez zmian
+do `gpw/komunikaty.txt` i uruchom skan ponownie. Skaner:
+
+- przypisuje komunikat do spółki po nazwie (bez ogonków, kropek i "S.A.");
+  gdy nazwa pasuje do kilku spółek, pomija ją i liczy jako "bez jednoznacznej
+  spółki" (lista w `komunikaty.nazwy_niedopasowane` w watchliście; częste
+  skróty dopisz do `komunikaty-aliasy.txt`),
+- bierze komunikaty z ostatnich `--komunikaty-dni` (5) dni i dopisuje je do
+  trafień jako `hits[].komunikaty` (`czas`, `spolka`, `tytul`, `po_sesji`),
+- oznacza PO SESJI komunikat opublikowany od 17:00 sesji, z której są ceny
+  setupu: tej informacji nie ma jeszcze w cenie, więc otwarcie może być daleko
+  od wczorajszego zamknięcia,
+- ostrzega, gdy najnowszy komunikat na liście jest sprzed zamknięcia sesji
+  (lista może być nieaktualna).
+
+Skaner nie ocenia treści komunikatu. Nie mów, że komunikat jest dobry albo
+zły dla kursu; podaj datę, godzinę i tytuł.
 
 ## Kroki
 

@@ -70,7 +70,9 @@ pilnuje, żeby kopie były identyczne.
 
 - **Etap 2:** budżet, wielkość pozycji i limity ryzyka w złotówkach, z prowizją
   brokera; alerty cenowe.
-- **Etap 3:** komunikaty ESPI/EBI (np. espiebi.pap.pl) i wyniki kwartalne.
+- **Etap 3:** komunikaty ESPI/EBI pobierane automatycznie (np. espiebi.pap.pl) i
+  wyniki kwartalne. Już teraz skaner czyta listę komunikatów wklejoną do
+  `gpw/komunikaty.txt` i dopisuje je do trafień.
 
 ## Licencja
 
