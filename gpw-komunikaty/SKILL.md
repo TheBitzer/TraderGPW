@@ -55,6 +55,8 @@ ustawia zegar (czas warszawski), `--baza PLIK` zmienia plik z komunikatami.
   z samą datą (`16.12.2026`), potem bloki `* ESPI` albo `* EBI`, godzina,
   numer raportu (`88/2026`) i `[SPÓŁKA - tytuł](link)` albo sam tekst
   `SPÓŁKA - tytuł`. Menu i nagłówki strony są pomijane. Link zostaje zapisany.
+  Działa też wyszukiwarka jednej spółki (daty jako `2026-06-18`, nagłówek
+  `Data od:` pomijany).
   Działa też zwykły tekst bez linków (wcięte bloki `ESPI` / godzina / numer /
   `SPÓŁKA - tytuł`), także `EBi` i końce linii z Windows.
 - **Inny tekst**: linia zaczynająca się datą (`17.12.2026 08:31` albo
@@ -89,7 +91,7 @@ Rodzaj to pierwsze dopasowanie słów kluczowych z tytułu, w tej kolejności:
 
 | waga | rodzaje |
 | --- | --- |
-| WYSOKA (!!) | zawieszenie obrotu, upadłość/restrukturyzacja (też konwersja wierzytelności), wezwanie i przymusowy wykup, przegląd opcji strategicznych, emisja akcji (zapisy, prawo poboru, ABB), prognoza wyników, wyniki badań klinicznych, wyniki finansowe (też szacunkowe) |
+| WYSOKA (!!) | zawieszenie obrotu, upadłość/restrukturyzacja (też konwersja wierzytelności), wezwanie i przymusowy wykup, strategia i przegląd opcji strategicznych, emisja akcji (zapisy, prawo poboru, ABB), prognoza wyników, wyniki badań klinicznych, wyniki finansowe (też szacunkowe) |
 | średnia (!) | nowe akcje w obrocie (dopuszczenie, rejestracja, warranty), dywidenda, sprzedaż miesięczna, połączenie/przejęcie, skup akcji własnych, decyzja KNF/UOKiK, rating, spór/wyrok/ugoda, akcjonariat i transakcje insiderów (art. 69, art. 19 MAR, 596/2014), premiera gry, umowa/zlecenie/przetarg/aneks/współpraca |
 | niska | terminy raportów, obligacje, walne zgromadzenie/uchwały/statut (też po angielsku), umowa z audytorem, kredyt/finansowanie, zarząd/rada nadzorcza, inne |
 

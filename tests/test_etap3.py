@@ -283,6 +283,21 @@ class Komunikaty(unittest.TestCase):
         r = K.Rozpoznawacz({"FTE": "Fabryki Mebli FORTE S.A."})
         self.assertEqual(r.ticker_nazwy("GRUPA FORTE S.A.")[0], "FTE")
 
+    def test_archiwum_spolki_z_wyszukiwarki(self):
+        # wyszukiwarka espiebi dla jednej spółki: daty jako 2026-06-18, nagłówek "Data od:"
+        kod, out, _ = uruchom_mod(K, ["wklej", "--plik", nagranie("espiebi-kety-archiwum.txt"),
+                                      "--teraz", "2026-12-17 08:00"])
+        self.assertEqual(kod, 0)
+        self.assertIn("Wklejono 30 komunikatów: 30 nowych", out)
+        with open("gpw/komunikaty.json", encoding="utf-8") as fh:
+            ks = json.load(fh)["komunikaty"]
+        self.assertEqual({k["symbol"] for k in ks}, {"KTY"})
+        self.assertEqual((ks[0]["date"], ks[0]["godzina"], ks[0]["rodzaj"]), ("2026-06-18", "17:42", "dywidenda"))
+        self.assertEqual(ks[-1]["date"], "2024-11-14")
+        strategia = [k for k in ks if k["rodzaj"] == "strategia"]
+        self.assertEqual([(k["date"], k["numer"]) for k in strategia], [("2025-04-22", "12/2025")])
+        self.assertEqual(sum(k["rodzaj"] == "akcjonariat" for k in ks), 13)
+
     def test_rozpoznawanie_nazw(self):
         r = K.Rozpoznawacz({"CDR": "CD Projekt Red S.A.", "PKO": "Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna",
                             "PEO": "Bank Polska Kasa Opieki S.A.", "ALE": "Allegro.eu S.A."}, [("XYZ", "Inna Nazwa SE")])

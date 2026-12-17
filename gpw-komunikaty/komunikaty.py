@@ -42,7 +42,8 @@ RODZAJE = [  # rodzaj, waga, wzorzec (na tytule bez polskich znaków, małe lite
      "upadłość lub restrukturyzacja"),
     ("wezwanie", 3, r"wezwani\w* do (zapisywania|sprzedazy)|wezwani\w* na (sprzedaz|akcje)|przymusow\w* wykup|squeeze",
      "wezwanie, przymusowy wykup"),
-    ("strategia", 3, r"opcji strategiczn|strategic (options|review)|przeglad\w* strategiczn", "przegląd opcji strategicznych"),
+    ("strategia", 3, r"opcji strategiczn|strategic (options|review)|przeglad\w* strategiczn|strategi\w* (rozwoju|grupy|spolki|na lata)",
+     "strategia, przegląd opcji strategicznych"),
     ("harmonogram", 1, r"harmonogram|terminy? przekazywania|termin\w* publikacji raport|daty? przekazywania|events calendar"
                        r"|kalendarz\w* (raport|wydarzen)", "terminy raportów"),
     ("obligacje", 1, r"obligacj|obligatariusz|\bbonds?\b", "obligacje"),
@@ -234,7 +235,7 @@ class Rozpoznawacz:
 
 LINK = re.compile(r"^\s*\[(.+)\]\((https?://[^)\s]+)\)\s*$")
 BLOK = re.compile(r"^\s*[*\-•·]?\s*(ESPI|EBI)\s*$", re.I)
-SAMA_DATA = re.compile(r"^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$")
+SAMA_DATA = re.compile(r"^\s*(?:(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2}))\s*$")
 SAMA_GODZINA = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*$")
 SAM_NUMER = re.compile(r"^\s*(\d{1,4}/20\d\d)\s*$")
 
@@ -259,7 +260,10 @@ def rozdziel_espiebi(linie, dzis):
             continue
         m = SAMA_DATA.match(w)
         if m:
-            d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+            if m.group(1):
+                d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+            else:                                 # wyszukiwarka espiebi: 2026-06-18
+                d = datetime.date(int(m.group(4)), int(m.group(5)), int(m.group(6)))
             k = None
             continue
         m = BLOK.match(w)
