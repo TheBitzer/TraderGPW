@@ -19,10 +19,11 @@ tickery `.WA` w Yahoo Finance, złotówki i rzadszy handel na mniejszych spółk
 | `gpw-budzet` | ile akcji kupić: strata na stopie z prowizjami w Twoim limicie, pięć granic, propozycja zlecenia | `gpw/zlecenie.json` |
 | `gpw-ryzyko` | PASS albo BLOKADA dla zlecenia (limity dnia, okno sesji, płynność) i dziennik z wynikiem po prowizjach | `gpw/dziennik.json` |
 | `gpw-alerty` | stop, cel, godzina zamknięcia, ruch o X%, zegar sesji GPW; ceny dla budżetu i ryzyka | `gpw/ceny.json` |
+| `gpw-wyniki` | wyniki kwartalne, r/r, C/Z, C/WK i najpóźniejszy termin następnego raportu | `gpw/wyniki.json` |
 
-Etap 1: skaner, wejście, wyjście, wehikuł. Etap 2: budżet, ryzyko, alerty.
+Etap 1: skaner, wejście, wyjście, wehikuł. Etap 2: budżet, ryzyko, alerty. Etap 3: wyniki.
 
-Przepływ: `/gpw-skaner` → wybierasz spółkę → `/gpw-wejscie TICKER` → sygnał →
+Przepływ: `/gpw-skaner` → `/gpw-wyniki` (czy raport nie wypada dziś) → wybierasz spółkę → `/gpw-wejscie TICKER` → sygnał →
 `/gpw-wyjscie` → `/gpw-wehikul` → `/gpw-budzet` → `/gpw-ryzyko` → decyzję i
 zlecenie podejmujesz sam u brokera → `/gpw-alerty` pilnuje stopu, celu i
 godziny zamknięcia → `ryzyko.py zamknij` zapisuje wynik.
@@ -87,7 +88,10 @@ pilnuje, żeby kopie były identyczne.
 
 ## Dalej
 
-- **Etap 3:** komunikaty ESPI/EBI (np. espiebi.pap.pl) i wyniki kwartalne.
+- **Komunikaty ESPI/EBI.** Źródła, które sprawdziłem (espiebi.pap.pl, kanał
+  RSS bankier.pl), odpowiadają automatom stroną zabezpieczającą (Incapsula,
+  Cloudflare) zamiast danych. Skille ich nie obchodzą; potrzebne jest źródło,
+  które pozwala na pobieranie przez program.
 
 ## Licencja
 
