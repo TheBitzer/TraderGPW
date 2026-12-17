@@ -28,6 +28,7 @@ porządkuje i łączy z tym, co użytkownik obserwuje i trzyma.
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/komunikaty.py" wklej --plik gpw/wklejka.txt
+python3 "${CLAUDE_SKILL_DIR}/komunikaty.py" wklej --plik gpw/wklejka.txt --wszystkie   # pokaż każdy nowy, też przy dużej wklejce
 python3 "${CLAUDE_SKILL_DIR}/komunikaty.py" wklej --symbol PKN --plik gpw/wklejka.txt   # wszystko o jednej spółce
 python3 "${CLAUDE_SKILL_DIR}/komunikaty.py" lista                     # dzisiejsze, najważniejsze najpierw
 python3 "${CLAUDE_SKILL_DIR}/komunikaty.py" lista --wszystkie --symbol CDR
@@ -54,16 +55,33 @@ ustawia zegar (czas warszawski), `--baza PLIK` zmienia plik z komunikatami.
   z samą datą (`16.12.2026`), potem bloki `* ESPI` albo `* EBI`, godzina,
   numer raportu (`88/2026`) i `[SPÓŁKA - tytuł](link)` albo sam tekst
   `SPÓŁKA - tytuł`. Menu i nagłówki strony są pomijane. Link zostaje zapisany.
+  Działa też zwykły tekst bez linków (wcięte bloki `ESPI` / godzina / numer /
+  `SPÓŁKA - tytuł`), także `EBi` i końce linii z Windows.
 - **Inny tekst**: linia zaczynająca się datą (`17.12.2026 08:31` albo
   `2026-12-17`) zaczyna komunikat, linie bez daty pod nią są jego dalszym
   ciągiem; tekst w ogóle bez dat: każda linia to komunikat z dzisiejszą datą.
-- **Spółka**, po kolei: alias; ticker w nawiasie `(PKN)` albo na początku
-  `PKN:`; nazwa równa tickerowi (`PHN S.A.`); pełna nazwa z listy spółek bez
-  polskich znaków i form prawnych, także bez "Grupa" na początku (`KETY` = Grupa
-  Kęty); jednoznaczny początek nazwy (`MONNARI TRADE`). Gdy pasuje kilka spółek,
+- **Spółka** z pola nazwy w ESPI/EBI, po kolei: alias; nazwa równa tickerowi
+  (`PHN S.A.`); pełna nazwa z listy spółek bez polskich znaków, form prawnych i
+  dopisku "w restrukturyzacji", także bez "Grupa" na początku (`KETY` = Grupa
+  Kęty); jednoznaczny początek nazwy, także bez spacji (`INTERCARS` = Inter Cars,
+  `KOGENERA` = Zespół Elektrociepłowni Wrocławskich KOGENERACJA); jedno słowo z
+  nazwy, jeśli pasuje do jednej spółki (`FASING`, `HYDROTOR`, `ŚNIEZKA`). Przy
+  `SIGNIUS/SIGNIUS Spółka Akcyjna` liczy się część przed `/`. Nazwa jest
+  porównywana w całości: `POLSKI HOLDING ROZWOJU` nie trafi w Polski Holding
+  Nieruchomości, a `Dark Point Games` w Games Operators. Gdy pasuje kilka spółek,
   rozstrzyga rynek: ESPI = rynek główny, EBI = NewConnect (`MENNICA` w ESPI =
   MNC, nie MNS). Gdy dalej nie wiadomo, spółka zostaje `?`.
-- Ten sam komunikat wklejony drugi raz nie jest dodawany (rozpoznaje po linku).
+- Tekst bez pola nazwy (inne źródła): ticker w nawiasie `(PKN)` albo na
+  początku `PKN:`, potem nazwa spółki w dowolnym miejscu tekstu.
+- **Fundusze** (FIZ, ETF, SFIO, TFI) są oznaczone `FUND` i nie trafiają na
+  listę ani do licznika nierozpoznanych. Emitenci samych obligacji (np. P4,
+  PKO Bank Hipoteczny, Miasto Stołeczne Warszawa) i spółki spoza listy zostają `?`.
+- Ten sam komunikat wklejony drugi raz nie jest dodawany, także gdy raz był
+  skopiowany z linkami, a raz jako zwykły tekst (rozpoznaje po dacie, godzinie,
+  numerze i nazwie emitenta). Duplikaty w samej wklejce też są pomijane.
+- **Duża wklejka** (ponad 40 nowych, `--pokaz N` zmienia próg): wypisuje tylko
+  komunikaty o wysokiej wadze i te o Twoich spółkach, a resztę liczy według
+  rodzaju. Pełna lista: `lista --wszystkie` albo `wklej --wszystkie`.
 
 ## Rodzaje i wagi
 
@@ -71,11 +89,15 @@ Rodzaj to pierwsze dopasowanie słów kluczowych z tytułu, w tej kolejności:
 
 | waga | rodzaje |
 | --- | --- |
-| WYSOKA (!!) | zawieszenie obrotu, upadłość/restrukturyzacja, wezwanie, emisja akcji, prognoza wyników, wyniki finansowe |
-| średnia (!) | połączenie/przejęcie, dywidenda, skup akcji własnych, akcjonariat i transakcje insiderów (art. 69, art. 19 MAR), spór/wyrok, umowa/przetarg/aneks |
-| niska | obligacje, umowa z audytorem, kredyt/finansowanie, terminy raportów, walne zgromadzenie/statut, zarząd/rada nadzorcza, inne |
+| WYSOKA (!!) | zawieszenie obrotu, upadłość/restrukturyzacja (też konwersja wierzytelności), wezwanie i przymusowy wykup, przegląd opcji strategicznych, emisja akcji (zapisy, prawo poboru, ABB), prognoza wyników, wyniki badań klinicznych, wyniki finansowe (też szacunkowe) |
+| średnia (!) | nowe akcje w obrocie (dopuszczenie, rejestracja, warranty), dywidenda, sprzedaż miesięczna, połączenie/przejęcie, skup akcji własnych, decyzja KNF/UOKiK, rating, spór/wyrok/ugoda, akcjonariat i transakcje insiderów (art. 69, art. 19 MAR, 596/2014), premiera gry, umowa/zlecenie/przetarg/aneks/współpraca |
+| niska | terminy raportów, obligacje, walne zgromadzenie/uchwały/statut (też po angielsku), umowa z audytorem, kredyt/finansowanie, zarząd/rada nadzorcza, inne |
 
-Obligacje są sprawdzane przed emisją akcji ("emisja obligacji" to nie
+Część słów jest rozpoznawana także po angielsku (General Meeting,
+Resolutions, treasury shares, Monthly Report, Notification, dividend).
+
+Terminy raportów są sprawdzane przed wynikami ("daty przekazywania raportów
+okresowych" to nie wyniki), dywidenda przed wynikami. Obligacje są sprawdzane przed emisją akcji ("emisja obligacji" to nie
 rozwodnienie), a podwyższenie kapitału spółki zależnej nie liczy się jako
 emisja. To dopasowanie słów, nie ocena, czy komunikat jest dobry czy zły dla kursu.
 

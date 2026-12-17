@@ -3,3 +3,6 @@
 # Własne aliasy możesz też dopisać do gpw/aliasy.txt w swoim katalogu roboczym.
 # Przykład:
 # ABC|Nazwa Spółki Z Komunikatu
+ATP|ATLANTAPL
+SNK|SANOK RC
+MSZ|MOSTALZAB

@@ -38,33 +38,52 @@ TU = os.path.dirname(os.path.abspath(__file__))
 RODZAJE = [  # rodzaj, waga, wzorzec (na tytule bez polskich znaków, małe litery), opis; pierwsze dopasowanie wygrywa
     ("zawieszenie", 3, r"zawiesz\w* obrot|wstrzym\w* obrot|wyklucz\w* (akcji |instrument\w* )?z obrotu|zawieszeni\w* notowa",
      "zawieszenie lub wstrzymanie obrotu"),
-    ("upadlosc", 3, r"upadlos|restrukturyzac|sanacj|niewyplacaln|uklad\w* z wierzyciel", "upadłość lub restrukturyzacja"),
-    ("wezwanie", 3, r"wezwani\w* do (zapisywania|sprzedazy)|wezwani\w* na (sprzedaz|akcje)", "wezwanie do sprzedaży akcji"),
-    ("obligacje", 1, r"obligacj", "obligacje"),
-    ("emisja", 3, r"emisj\w* akcji|podwyzszeni\w* kapitalu(?! (zakladowego )?(w )?spolk\w* zalezn)|oferta publiczn"
-                  r"|budowani\w* ksiegi popytu|book ?building|\babb\b|prawa poboru|subskrypcj\w* akcji", "emisja akcji, rozwodnienie"),
-    ("prognoza", 3, r"prognoz", "prognoza wyników"),
-    ("wyniki", 3, r"raport (kwartalny|polroczny|roczny|okresowy)|skonsolidowan\w* raport|wynik\w* finansow|szacunkow\w* wynik"
-                  r"|wstepn\w* wynik|\b(qsr|psr|sa-q|sa-p|sa-r|sa-qsr|sa-psr|sa-rs?)\b|\bq[1-4] ?20\d\d\b"
-                  r"|\b[ivx]+ kwarta\w* 20\d\d", "wyniki finansowe"),
-    ("polaczenie", 2, r"polaczeni\w* (z |spolek|transgraniczn)|transgraniczn\w* polaczeni|przejeci\w* spolki|fuzj"
-                      r"|podzial\w* spolki", "połączenie, przejęcie"),
-    ("dywidenda", 2, r"dywiden|wyplat\w* zaliczk", "dywidenda"),
-    ("skup", 2, r"skup\w* akcji wlasn|nabyci\w* akcji wlasn", "skup akcji własnych"),
-    ("akcjonariat", 2, r"art\.? ?69|art\.? ?19 mar|zawiadomieni\w*.{0,60}(akcjonariusz|akcji)|zmian\w* (stanu )?posiadania"
-                       r"|liczb\w* glosow|transakcj\w* (na akcjach|dotyczac\w* .{0,30}akcji)|obowiazki zarzadcze"
-                       r"|nabyci\w* akcji|zbyci\w* akcji", "akcjonariat, transakcje insiderów"),
-    ("spor", 2, r"wyrok|pozew|pozw|spor\w* (z |sadow)|arbitraz|postepowani\w* (sadow|administracyjn|arbitraz)", "spór, wyrok"),
+    ("upadlosc", 3, r"upadlos|restrukturyzac|sanacj|niewyplacaln|uklad\w* z wierzyciel|konwersj\w* wierzytelnosci",
+     "upadłość lub restrukturyzacja"),
+    ("wezwanie", 3, r"wezwani\w* do (zapisywania|sprzedazy)|wezwani\w* na (sprzedaz|akcje)|przymusow\w* wykup|squeeze",
+     "wezwanie, przymusowy wykup"),
+    ("strategia", 3, r"opcji strategiczn|strategic (options|review)|przeglad\w* strategiczn", "przegląd opcji strategicznych"),
+    ("harmonogram", 1, r"harmonogram|terminy? przekazywania|termin\w* publikacji raport|daty? przekazywania|events calendar"
+                       r"|kalendarz\w* (raport|wydarzen)", "terminy raportów"),
+    ("obligacje", 1, r"obligacj|obligatariusz|\bbonds?\b", "obligacje"),
+    ("emisja", 3, r"emisj\w* akcji|akcj\w* nowej emisji|podwyzszeni\w* kapitalu(?! (zakladowego )?(w )?spolk\w* zalezn)"
+                  r"|oferta publiczn|ofercie publiczn|budowani\w* ksiegi popytu|book ?building|\babb\b|prawa poboru"
+                  r"|subskrypcj\w* akcji|zapis\w* na akcje|capital increase", "emisja akcji, rozwodnienie"),
+    ("nowe_akcje", 2, r"(dopuszczeni|wprowadzeni|rejestracj)\w*.{0,80}akcji|akcji .{0,40}(dopuszczeni|wprowadzeni|rejestracj)"
+                      r"|wprowadzeni\w* .{0,60}do obrotu|warrant", "nowe akcje w obrocie"),
+    ("dywidenda", 2, r"dywiden|wyplat\w* zaliczk|dividend", "dywidenda"),
+    ("prognoza", 3, r"prognoz|expects to exceed|guidance", "prognoza wyników"),
+    ("badania", 3, r"badani\w* (klinicz|fazy)|\bfaz[aey] (i|ii|iii)\b|skutecznosci|clinical", "wyniki badań klinicznych"),
+    ("wyniki", 3, r"raport\w* (kwartaln|polroczn|roczn|okresow)|skonsolidowan\w* raport|wynik\w* finansow"
+                  r"|szacunkow\w*.{0,40}(wynik|zysk|przychod|ebitda)|wstepn\w* wynik|\b(qsr|psr|sa-q|sa-p|sa-r|sa-qsr|sa-psr|sa-rs?)\b"
+                  r"|\bq[1-4] ?20\d\d\b|\b[ivx]+ kwarta\w* 20\d\d|zysk\w* netto|underlying profit", "wyniki finansowe"),
+    ("sprzedaz", 2, r"raport\w* miesieczn|monthly report|przychod\w* .{0,40}(za |w )(\d{1,2}\.20\d\d|styczen|stycz|lut|marz|kwie"
+                    r"|maj|czerw|lip|sierp|wrzes|pazdziern|listopad|grud)|dane dotyczace sprzedazy|wynik\w* sprzedazy",
+     "sprzedaż miesięczna"),
+    ("polaczenie", 2, r"polaczeni\w* (z |spolek|transgraniczn)|zamiarze polaczenia|zamiar\w* polaczenia|transgraniczn\w* polaczeni"
+                      r"|przejeci\w* spolki|fuzj|podzial\w* spolki|\boffer settlement\b", "połączenie, przejęcie"),
+    ("skup", 2, r"skup\w* akcji wlasn|nabyci\w* akcji wlasn|odkup\w*.{0,30}akcji wlasn|treasury shares|zaproszeni\w* do skladania"
+                r" ofert sprzedazy|nabywani\w* akcji w drodze", "skup akcji własnych"),
+    ("regulator", 2, r"komisji nadzoru finansowego|\bknf\b|uokik|prezesa urzedu|\brating", "decyzja regulatora, rating"),
+    ("spor", 2, r"wyrok|pozew|pozw|powodztw|spor\w* (z |sadow)|arbitraz|ugod|postepowani\w* (sadow|administracyjn|arbitraz)",
+     "spór, wyrok, ugoda"),
+    ("walne", 1, r"waln\w* zgromadzeni|\b(wza|nwza?|zwza?)\b|uchwal|statut|5% (glosow|of (total )?votes)|general meeting"
+                 r"|resolutions|pytani\w* akcjonariusz|dobrych praktyk", "walne zgromadzenie, statut"),
+    ("akcjonariat", 2, r"art\.? ?69|art\.? ?19\b|596/2014|\bmar\b|zawiadomieni\w*.{0,60}(akcjonariusz|akcji)|zmian\w* (stanu )?posiadania"
+                       r"|liczb\w* glosow|udzial\w* w glosach|transakcj\w* (na akcjach|dotyczac\w* .{0,30}akcji)|obowiazki zarzadcze"
+                       r"|nabyci\w* akcji|zbyci\w* akcji|zawiadomieni\w* (od |powszechn|o przekrocz)|notification from|art\.? ?70",
+     "akcjonariat, transakcje insiderów"),
+    ("premiera", 2, r"premier\w* gry|daty premiery|data premiery|karty gry|sprzedazy gry|wczesnego dostepu|playstation|xbox"
+                    r"|nintendo|steam", "premiera produktu, gry"),
     ("audytor", 1, r"audytorsk|bieglego rewidenta|badani\w* sprawozdan", "umowa z audytorem"),
     ("finansowanie", 1, r"kredyt|finansowani|pozyczk|linii? gwarancyjn", "kredyt, finansowanie"),
-    ("umowa", 2, r"znaczac\w* umow|umow\w*|kontrakt|zamowieni|porozumieni|list\w* intencyjn|przetarg|wybor\w* oferty"
-                 r"|aneks", "umowa, kontrakt, przetarg"),
-    ("harmonogram", 1, r"harmonogram|terminy? przekazywania|termin\w* publikacji raport", "terminy raportów"),
-    ("walne", 1, r"waln\w* zgromadzeni|\b(wza|nwz|zwz)\b|uchwal|statut", "walne zgromadzenie, statut"),
-    ("wladze", 1, r"zarzad|rad\w* nadzorcz|odwolani|powolani|rezygnacj", "zarząd, rada nadzorcza"),
+    ("umowa", 2, r"znaczac\w* umow|umow\w*|kontrakt|zamowieni|zlecen\w*|significant order|porozumieni|list\w* intencyjn|przetarg"
+                 r"|wybor\w* oferty|aneks|wspolprac|polecen\w* rozpoczecia|sprzedaz\w* urzadzen|inwestycj", "umowa, kontrakt, inwestycja"),
+    ("wladze", 1, r"zarzad|rad\w* nadzorcz|odwolani|powolani|rezygnacj|organow|board of directors", "zarząd, rada nadzorcza"),
 ]
+FUNDUSZ = re.compile(r"\b(FIZ|FIZ ?AN|SFIO|FIO|ETF|NFIZW|TFI|PORTFELOWY)\b|FUNDUSZ\w* INWESTYCYJN", re.I)
 WAGI = {3: "WYSOKA", 2: "średnia", 1: "niska"}
-FORMY = r"\b(spolka akcyjna|spolka europejska|spolka z ograniczona odpowiedzialnoscia|sp\.? z o\.? ?o\.?|s\.? ?a\.?|s\.? ?e\.?|asi|plc|n\.? ?v\.?|ag|ltd)\b"
+FORMY = r"\b(spolka akcyjna|spolka europejska|spolka z ograniczona odpowiedzialnoscia|sp\.? z o\.? ?o\.?|s\.? ?a\.?|s\.? ?e\.?|asi|plc|n\.? ?v\.?|ag|ltd|w restrukturyzacji|w upadlosci|w likwidacji)\b"
 DATA = re.compile(r"^\s*(?:(\d{1,2})[./-](\d{1,2})[./-](\d{4})|(\d{4})-(\d{2})-(\d{2}))(?:[ ,T]+(\d{1,2}):(\d{2})(?::\d{2})?)?")
 
 
@@ -144,6 +163,51 @@ class Rozpoznawacz:
         self.wzorce += [(k, ts, 2) for k, ts in pelne.items() if len(k) >= 3]
         self.wzorce += [(k, ts, 1) for k, ts in skroty.items() if k not in pelne]
         self.wzorce.sort(key=lambda w: (-w[2], -len(w[0])))
+        self.pelne_nazwy = {t: norm_nazwa(n) for t, n in spolki.items()}
+
+    def _jeden(self, ts, rynek):
+        if len(ts) > 1 and rynek:
+            ts = {t for t in ts if self.rynki.get(t) == rynek}
+        return next(iter(ts)) if len(ts) == 1 else None
+
+    def ticker_nazwy(self, nazwa, rynek=None):
+        """Nazwa emitenta z pola ESPI/EBI (np. "INTERCARS", "FASING", "Grupa Kęty
+        S.A.", "SIGNIUS/SIGNIUS Spółka Akcyjna") -> ticker. Porównuje całą nazwę,
+        nie szuka jej fragmentów w środku, więc "POLSKI HOLDING ROZWOJU" nie
+        trafi w Polski Holding Nieruchomości. Fundusze (FIZ, ETF) pomija."""
+        nazwa = nazwa.split("/")[0]
+        if FUNDUSZ.search(nazwa):
+            return None, None
+        m = re.search(r"\(([A-Z0-9]{2,5})\)", nazwa)
+        if m and m.group(1) in self.spolki:
+            return m.group(1), "ticker"
+        n = norm_nazwa(nazwa)
+        for wz, ts, rodz in self.wzorce:
+            if rodz == 3 and wz == n:
+                return next(iter(ts)), "alias"
+        if n.upper().replace(" ", "") in self.spolki:
+            return n.upper().replace(" ", ""), "ticker"
+        for wz, ts, rodz in self.wzorce:
+            if rodz == 2 and wz == n:
+                t = self._jeden(ts, rynek)
+                if t:
+                    return t, "nazwa"
+        c = n.replace(" ", "")
+        if len(c) >= 4:
+            ts = set()
+            for t, p in self.pelne_nazwy.items():
+                for w in (p, re.sub(r"^grupa ", "", p)):
+                    if w.replace(" ", "").startswith(c):
+                        ts.add(t)
+            t = self._jeden(ts, rynek)
+            if t:
+                return t, "początek nazwy"
+        if len(c) >= 5:
+            wz = re.compile(r"(^| )%s" % re.escape(n))
+            t = self._jeden({t for t, p in self.pelne_nazwy.items() if wz.search(p)}, rynek)
+            if t:
+                return t, "słowo z nazwy"
+        return None, None
 
     def ticker(self, tekst, rynek=None):
         m = re.search(r"\(([A-Z0-9]{2,5})\)|^\s*([A-Z0-9]{2,5})\s*[:|]", tekst)
@@ -285,8 +349,9 @@ def przetworz(tekst, dzis, rozp, rynki=None, symbol=None):
             t, skad = symbol, "podany"
         else:
             hint = {"ESPI": "GPW", "EBI": "NC"}.get(w["system"])
-            t, skad = rozp.ticker(w["nazwa"], hint) if w["nazwa"] else (None, None)
-            if not t:
+            if w["nazwa"]:
+                t, skad = rozp.ticker_nazwy(w["nazwa"], hint)
+            else:
                 t, skad = rozp.ticker(pelny, hint)
         rodzaj, waga, opis = klasyfikuj(w["tytul"] if w["nazwa"] else pelny)
         rynek = (rynki or {}).get(t)
@@ -295,7 +360,12 @@ def przetworz(tekst, dzis, rozp, rynki=None, symbol=None):
              "system": w["system"] or system(pelny, rynek), "numer": w["numer"] or numer(pelny),
              "tytul": w["tytul"][:300] if w["nazwa"] else pelny[:300], "url": w["url"],
              "rodzaj": rodzaj, "opis": opis, "waga": waga}
-        klucz = w["url"] or "%s|%s|%s" % (k["date"], t, norm(pelny))
+        if not t and FUNDUSZ.search(w["nazwa"] or ""):
+            k["emitent"] = "fundusz"
+        if k["numer"] and k["godzina"]:
+            klucz = "%s|%s|%s|%s" % (k["date"], k["godzina"], k["numer"], norm_nazwa((w["nazwa"] or pelny)[:40]))
+        else:
+            klucz = "%s|%s|%s" % (k["date"], t, norm(pelny))
         k["id"] = hashlib.sha1(klucz.encode()).hexdigest()[:12]
         out.append(k)
     return out
@@ -335,7 +405,7 @@ def linia(k, moje):
     why = moje.get(k["symbol"]) or []
     znak = "!!" if k["waga"] == 3 else " !" if k["waga"] == 2 else "  "
     return "%s %s %5s  %-5s %-8s %-11s %s%s" % (
-        znak, k["date"], k["godzina"] or "", k["symbol"] or "?", WAGI[k["waga"]], k["rodzaj"], k["tytul"][:110],
+        znak, k["date"], k["godzina"] or "", k["symbol"] or ("FUND" if k.get("emitent") == "fundusz" else "?"), WAGI[k["waga"]], k["rodzaj"], k["tytul"][:110],
         "  <- %s" % ", ".join(why) if why else "")
 
 
@@ -378,7 +448,11 @@ def cmd_wklej(a):
     nowe = przetworz(tekst, dzis, rozp, rynki, sym)
     baza = czytaj_baze(a.baza)
     znane = {k["id"] for k in baza["komunikaty"]}
-    dodane = [k for k in nowe if k["id"] not in znane]
+    dodane = []
+    for k in nowe:  # także duplikaty w samej wklejce
+        if k["id"] not in znane:
+            znane.add(k["id"])
+            dodane.append(k)
     for k in dodane:
         k["dodano"] = R.iso(R.parsuj_teraz(a.teraz))
     baza["komunikaty"].extend(dodane)
@@ -387,12 +461,28 @@ def cmd_wklej(a):
     print("Wklejono %d %s: %d %s, %d już było w %s." % (
         len(nowe), R.odmiana(len(nowe), "komunikat", "komunikaty", "komunikatów"), len(dodane),
         R.odmiana(len(dodane), "nowy", "nowe", "nowych"), len(nowe) - len(dodane), a.baza))
-    for k in sorted(dodane, key=lambda k: (-k["waga"], k["date"], k["godzina"] or "")):
+    fundusze = [k for k in dodane if k.get("emitent") == "fundusz"]
+    reszta = [k for k in dodane if k.get("emitent") != "fundusz"]
+    pokaz = reszta
+    if len(reszta) > a.pokaz and not a.wszystkie:
+        pokaz = [k for k in reszta if k["waga"] == 3 or k["symbol"] in moje]
+    for k in sorted(pokaz, key=lambda k: (-k["waga"], k["date"], k["godzina"] or "")):
         print(linia(k, moje))
-    nieznane = [k for k in dodane if not k["symbol"]]
+    if len(pokaz) < len(reszta):
+        licz = {}
+        for k in reszta:
+            licz[k["rodzaj"]] = licz.get(k["rodzaj"], 0) + 1
+        print("Pokazano %d o wysokiej wadze albo Twoich spółek z %d; reszta według rodzaju: %s. "
+              "Wszystkie: komunikaty.py lista --wszystkie (albo wklej --wszystkie)." % (
+                  len(pokaz), len(reszta), ", ".join("%s %d" % kv for kv in sorted(licz.items(), key=lambda kv: -kv[1]))))
+    if fundusze:
+        print("Komunikaty funduszy (ETF, FIZ): %d, oznaczone FUND i pominięte w tej liście." % len(fundusze))
+    nieznane = [k for k in reszta if not k["symbol"]]
     if nieznane:
-        print("Bez rozpoznanej spółki: %d. Dopisz alias (TICKER|nazwa z komunikatu) do gpw/aliasy.txt "
-              "albo wklej je z --symbol TICKER." % len(nieznane))
+        nazwy = sorted({k.get("spolka") or "?" for k in nieznane})
+        print("Bez rozpoznanej spółki: %d (%s%s). To mogą być emitenci samych obligacji albo spółki spoza listy; "
+              "jeśli to akcja, dopisz alias TICKER|nazwa do gpw/aliasy.txt." % (
+                  len(nieznane), ", ".join(nazwy[:12]), ", ..." if len(nazwy) > 12 else ""))
     if not jest_lista:
         print("Uwaga: brak listy spółek (gpw-skaner/spolki.txt), więc rozpoznaję tylko tickery i aliasy.")
     wazne = [k for k in dodane if k["symbol"] in moje and k["waga"] >= 2]
@@ -448,6 +538,8 @@ def main(argv=None):
     p.add_argument("--plik")
     p.add_argument("--symbol", help="wszystkie komunikaty z tekstu dotyczą tej spółki")
     p.add_argument("--spolki", help="lista spółek TICKER|Nazwa|RYNEK")
+    p.add_argument("--pokaz", type=int, default=40, help="powyżej tylu nowych pokaż tylko ważne i Twoje")
+    p.add_argument("--wszystkie", action="store_true", help="pokaż wszystkie nowe komunikaty")
     p = sub.add_parser("lista", help="pokaż komunikaty")
     p.add_argument("--wszystkie", action="store_true", help="nie tylko dzisiejsze")
     p.add_argument("--symbol")

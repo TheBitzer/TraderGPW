@@ -216,6 +216,49 @@ class Komunikaty(unittest.TestCase):
         self.assertEqual((mlm["system"], mlm["date"]), ("EBI", "2026-12-16"))
         self.assertTrue(mlm["tytul"].startswith("Podpisanie przez emitenta"))
 
+    def test_wklejka_tekstowa_espiebi(self):
+        # zwykły tekst (bez linków) skopiowany ze strony espiebi.pap.pl, wycinek z 600 komunikatów 10-17.12.2026
+        kod, out, _ = uruchom_mod(K, ["wklej", "--plik", nagranie("espiebi-tekst-2026-12.txt"),
+                                      "--teraz", "2026-12-17 08:00"])
+        self.assertEqual(kod, 0)
+        self.assertIn("Wklejono 20 komunikatów: 20 nowych", out)
+        self.assertIn("Komunikaty funduszy (ETF, FIZ): 1", out)
+        with open("gpw/komunikaty.json", encoding="utf-8") as fh:
+            ks = json.load(fh)["komunikaty"]
+        para = {(k["spolka"], k["symbol"] or ("FUND" if k.get("emitent") == "fundusz" else None), k["rodzaj"]) for k in ks}
+        for oczekiwane in [
+                ("INTERCARS", "CAR", "akcjonariat"),            # art. 19 MAR, nazwa bez spacji
+                ("KOGENERA", "KGN", "wladze"),                   # początek nazwy
+                ("ŚNIEZKA", "SKA", "akcjonariat"),
+                ("ECHO", "ECH", "walne"),
+                ("FASING", "FSG", "inne"),
+                ("MENNICA", "MNC", "akcjonariat"),
+                ("PGE POLSKA GRUPA ENERGETYCZNA S.A.", "PGE", "akcjonariat"),
+                ("PKP CARGO S.A. W RESTRUKTURYZACJI", "PKP", "walne"),
+                ("AMREST", "EAT", "dywidenda"),                  # dywidenda, choć w tytule są "wyniki"
+                ("RYVU THERAPEUTICS S.A.", "RVU", "badania"),
+                ("PZU ETF GOLD PORTFELOWY FIZ", "FUND", "inne"),
+                ("PKO BANK HIPOTECZNY S.A.", None, "harmonogram"),  # emitent samych obligacji
+                ("POLSKI HOLDING ROZWOJU S.A.", None, "umowa"),     # nie Polski Holding Nieruchomości
+                ("Dark Point Games SA", None, "audytor")]:          # nie Games Operators
+            self.assertIn(oczekiwane, para)
+        # ta sama wklejka drugi raz nic nie dodaje
+        kod, out, _ = uruchom_mod(K, ["wklej", "--plik", nagranie("espiebi-tekst-2026-12.txt"),
+                                      "--teraz", "2026-12-17 08:05"])
+        self.assertIn("0 nowych, 20 już było", out)
+
+    def test_duza_wklejka_pokazuje_wazne(self):
+        bloki = "\n".join("ESPI\n10:%02d\n%d/2026\nBUMECH S.A. - Zmiany w Radzie Nadzorczej %d" % (i, i, i)
+                          for i in range(45))
+        tekst = "16.12.2026\n" + bloki + "\nESPI\n11:00\n99/2026\nBUMECH S.A. - Wezwanie do zapisywania się na sprzedaż akcji\n"
+        with open("wkl.txt", "w", encoding="utf-8") as fh:
+            fh.write(tekst)
+        kod, out, _ = uruchom_mod(K, ["wklej", "--plik", "wkl.txt", "--teraz", "2026-12-17 08:00"])
+        self.assertEqual(kod, 0)
+        self.assertIn("Wklejono 46 komunikatów: 46 nowych", out)
+        self.assertIn("Pokazano 1 o wysokiej wadze", out)
+        self.assertIn("wladze 45", out)
+
     def test_rozpoznawanie_nazw(self):
         r = K.Rozpoznawacz({"CDR": "CD Projekt Red S.A.", "PKO": "Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna",
                             "PEO": "Bank Polska Kasa Opieki S.A.", "ALE": "Allegro.eu S.A."}, [("XYZ", "Inna Nazwa SE")])
