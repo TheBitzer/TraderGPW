@@ -226,6 +226,20 @@ def sprawdz(z, cfg, dziennik, teraz, cena=None, wiek_ceny=None):
     return ("BLOKADA" if blok else "PASS"), blok, ostrz, liczby
 
 
+def komunikaty_spolki(sciezka, sym, dzien):
+    """Ostrzeżenia z gpw/komunikaty.json (gpw-komunikaty): waga wysoka z dziś lub wczoraj."""
+    if not sym or not os.path.exists(sciezka):
+        return []
+    try:
+        ks = R.czytaj_json(sciezka).get("komunikaty", [])
+    except R.RynekError:
+        return []
+    od = (dzien - datetime.timedelta(days=1)).isoformat()
+    return ["komunikat %s %s: %s (%s); kurs może skakać, stop nie chroni przed luką" % (
+        k["date"], k.get("godzina") or "", k.get("opis") or k.get("rodzaj"), k.get("tytul", "")[:80])
+        for k in ks if k.get("symbol") == sym and k.get("waga") == 3 and od <= k.get("date", "") <= dzien.isoformat()]
+
+
 # ---------------------------------------------------------------- komendy
 
 def cfg_z(a):
@@ -245,6 +259,8 @@ def cmd_sprawdz(a):
     dziennik = czytaj_dziennik(a.dziennik)
     cena, wiek = swieza_cena(a.ceny, z.get("symbol"), teraz)
     wynik, blok, ostrz, liczby = sprawdz(z, cfg, dziennik, teraz, cena, wiek)
+    if z.get("side") == "buy":
+        ostrz.extend(komunikaty_spolki(a.komunikaty, z.get("symbol"), lok.date()))
     werdykt = {"odcisk": odcisk(z), "symbol": z.get("symbol"), "side": z.get("side"), "qty": z.get("qty"),
                "wynik": wynik, "powody": blok, "ostrzezenia": ostrz, "czas": R.iso(teraz),
                "date": lok.date().isoformat()}
@@ -379,6 +395,7 @@ def main(argv=None):
     p.add_argument("--plik", default="gpw/zlecenie.json")
     p.add_argument("--ceny", default="gpw/ceny.json")
     p.add_argument("--stan", default="gpw/stan/ryzyko.json")
+    p.add_argument("--komunikaty", default="gpw/komunikaty.json")
     p.add_argument("--bez-zapisu", action="store_true")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("wykonane", help="zapisz kupno, które złożyłeś u brokera")

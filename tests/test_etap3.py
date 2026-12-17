@@ -102,3 +102,100 @@ class Wyniki(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+K = zaladuj("gpw-komunikaty", "komunikaty.py")
+Y = zaladuj("gpw-ryzyko", "ryzyko.py")
+
+
+def uruchom_mod(mod, argv, wejscie=None):
+    import sys
+    out, err = io.StringIO(), io.StringIO()
+    stary = sys.stdin
+    if wejscie is not None:
+        sys.stdin = io.StringIO(wejscie)
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            kod = mod.main(argv)
+    finally:
+        sys.stdin = stary
+    return kod, out.getvalue(), err.getvalue()
+
+
+class Komunikaty(unittest.TestCase):
+    def setUp(self):
+        self.stary = os.getcwd()
+        self.tmp = tempfile.mkdtemp()
+        os.chdir(self.tmp)
+        os.makedirs("gpw")
+        with open("gpw/watchlista.json", "w") as fh:
+            json.dump({"hits": [{"symbol": "CDR"}, {"symbol": "KGH"}]}, fh)
+        with open("gpw/dziennik.json", "w") as fh:
+            json.dump({"transakcje": [{"symbol": "PKN", "status": "otwarta", "date": "2026-12-17"}]}, fh)
+
+    def tearDown(self):
+        os.chdir(self.stary)
+        shutil.rmtree(self.tmp)
+
+    def wklej(self, teraz="2026-12-17 09:10"):
+        return uruchom_mod(K, ["wklej", "--plik", nagranie("espi-wklejka.txt"), "--teraz", teraz])
+
+    def test_wklejka_espiebi(self):
+        kod, out, _ = self.wklej()
+        self.assertEqual(kod, 0)
+        with open("gpw/komunikaty.json", encoding="utf-8") as fh:
+            ks = json.load(fh)["komunikaty"]
+        got = [(k["symbol"], k["rodzaj"], k["waga"], k["system"], k["numer"], k["godzina"]) for k in ks]
+        self.assertEqual(got, [
+            ("PKN", "umowa", 2, "ESPI", "87/2026", "8:31"),
+            ("CDR", "wyniki", 3, "ESPI", "41/2026", "8:12"),
+            ("KGH", "wladze", 1, "ESPI", "30/2026", "18:40"),
+            ("4MB", "akcjonariat", 2, "EBI", "12/2026", "17:55"),
+            ("PKO", "dywidenda", 2, "ESPI", "55/2026", "9:02"),
+            (None, "zawieszenie", 3, "ESPI", "3/2026", "7:59"),
+        ])
+        self.assertIn("Powołanie członka Zarządu", ks[2]["tytul"])     # linia pod datą dołączona
+        self.assertIn("UWAGA PKN (OTWARTA POZYCJA)", out)
+        self.assertIn("UWAGA CDR (watchlista): wyniki finansowe", out)
+        self.assertIn("Bez rozpoznanej spółki: 1", out)
+        _, out, _ = self.wklej("2026-12-17 09:20")
+        self.assertIn("0 nowych, 6 już było", out)
+
+    def test_bez_dat_i_symbol(self):
+        _, out, _ = uruchom_mod(K, ["wklej", "--teraz", "2026-12-17 10:00"],
+                                "Zarząd Dino Polska informuje o skupie akcji własnych\n"
+                                "LPP: wypłata zaliczki na poczet dywidendy\n")
+        self.assertIn("2 nowe", out)
+        self.assertRegex(out, r"DNP +średnia +skup")
+        self.assertRegex(out, r"LPP +średnia +dywidenda")
+        uruchom_mod(K, ["wklej", "--symbol", "ale", "--teraz", "2026-12-17 10:00"], "Ogłoszenie wezwania do zapisywania się na sprzedaż akcji\n")
+        kod, out, _ = uruchom_mod(K, ["sprawdz", "ALE", "--teraz", "2026-12-17 11:00"])
+        self.assertEqual(kod, 0)
+        self.assertIn("wezwanie", out)
+        self.assertIn("Stop nie chroni przed luką", out)
+        kod, out, _ = uruchom_mod(K, ["sprawdz", "KGH", "--teraz", "2026-12-17 11:00"])
+        self.assertEqual(kod, 1)
+        self.assertIn("nic nie wklejono", out)
+
+    def test_lista(self):
+        self.wklej()
+        kod, out, _ = uruchom_mod(K, ["lista", "--teraz", "2026-12-17 12:00", "--min-waga", "2", "--json"])
+        ks = json.loads(out)
+        self.assertEqual([k["symbol"] for k in ks], ["PKN", "CDR", "PKO", None])     # tylko dzisiejsze, waga >= 2
+
+    def test_ryzyko_ostrzega(self):
+        self.wklej()
+        u = Y.komunikaty_spolki("gpw/komunikaty.json", "CDR", D("2026-12-17"))
+        self.assertEqual(len(u), 1)
+        self.assertIn("wyniki finansowe", u[0])
+        self.assertEqual(Y.komunikaty_spolki("gpw/komunikaty.json", "PKN", D("2026-12-17")), [])   # waga średnia
+        self.assertEqual(Y.komunikaty_spolki("gpw/komunikaty.json", "CDR", D("2026-12-19")), [])   # za stary
+
+    def test_rozpoznawanie_nazw(self):
+        r = K.Rozpoznawacz({"CDR": "CD Projekt Red S.A.", "PKO": "Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna",
+                            "PEO": "Bank Polska Kasa Opieki S.A.", "ALE": "Allegro.eu S.A."}, [("XYZ", "Inna Nazwa SE")])
+        self.assertEqual(r.ticker("CD PROJEKT SPÓŁKA AKCYJNA wyniki")[0], "CDR")
+        self.assertEqual(r.ticker("BANK POLSKA KASA OPIEKI SPÓŁKA AKCYJNA")[0], "PEO")
+        self.assertEqual(r.ticker("ALLEGRO.EU SOCIÉTÉ ANONYME")[0], "ALE")
+        self.assertEqual(r.ticker("INNA NAZWA SE ogłasza")[0], "XYZ")
+        self.assertEqual(r.ticker("Zupełnie Obca Firma")[0], None)

@@ -6,7 +6,7 @@ import sys
 KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAGRANIA = os.path.join(KORZEN, "tests", "nagrania")
 SKILLE = ("gpw-skaner", "gpw-wejscie", "gpw-wyjscie", "gpw-wehikul", "gpw-budzet", "gpw-ryzyko", "gpw-alerty",
-          "gpw-wyniki")
+          "gpw-wyniki", "gpw-komunikaty")
 
 
 def zaladuj(folder, plik):

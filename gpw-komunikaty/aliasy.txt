@@ -1,0 +1,5 @@
+# Aliasy nazw spółek w komunikatach: TICKER|nazwa tak, jak stoi w komunikacie.
+# Potrzebne tylko, gdy nazwa z ESPI/EBI różni się od nazwy w gpw-skaner/spolki.txt.
+# Własne aliasy możesz też dopisać do gpw/aliasy.txt w swoim katalogu roboczym.
+# Przykład:
+# ABC|Nazwa Spółki Z Komunikatu

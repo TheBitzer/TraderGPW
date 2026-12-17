@@ -45,6 +45,7 @@ przyjmuje też `--ilosc N` (częściowe wykonanie) i `--godzina HH:MM`.
 | `gpw/ceny.json` | świeża cena (do 15 min) dla zleceń PCR/PKC (gpw-alerty) |
 | `gpw/dziennik.json` | dzisiejsze wejścia i wyjścia; pisze go `wykonane` i `zamknij` |
 | `gpw/stan/ryzyko.json` | werdykty z odciskiem dokładnie tego zlecenia |
+| `gpw/komunikaty.json` | komunikaty o wysokiej wadze z dziś i wczoraj dla tej spółki: ostrzeżenie (gpw-komunikaty) |
 
 ## Sprawdzenia wejścia (kupna)
 
@@ -78,7 +79,8 @@ dnia ani oknem: wyjść musi się dać zawsze. Sprawdzany jest tylko format i to
 czy dziennik pokazuje tyle akcji (bez krótkiej sprzedaży).
 
 Ostrzeżenia nie blokują, ale je powtórz: PKC na mniej płynnej spółce, cena
-za stara, brak średniego obrotu, wejście bez PASS.
+za stara, brak średniego obrotu, wejście bez PASS, komunikat ESPI/EBI o
+wysokiej wadze (wyniki, emisja, wezwanie, zawieszenie) z dziś lub wczoraj.
 
 ## Kroki
 
