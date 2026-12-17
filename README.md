@@ -20,10 +20,11 @@ tickery `.WA` w Yahoo Finance, złotówki i rzadszy handel na mniejszych spółk
 | `gpw-ryzyko` | PASS albo BLOKADA dla zlecenia (limity dnia, okno sesji, płynność) i dziennik z wynikiem po prowizjach | `gpw/dziennik.json` |
 | `gpw-alerty` | stop, cel, godzina zamknięcia, ruch o X%, zegar sesji GPW; ceny dla budżetu i ryzyka | `gpw/ceny.json` |
 | `gpw-wyniki` | wyniki kwartalne, r/r, C/Z, C/WK i najpóźniejszy termin następnego raportu | `gpw/wyniki.json` |
+| `gpw-komunikaty` | komunikaty ESPI/EBI wklejane ręcznie: spółka, rodzaj, waga, powiązanie z Twoimi pozycjami | `gpw/komunikaty.json` |
 
-Etap 1: skaner, wejście, wyjście, wehikuł. Etap 2: budżet, ryzyko, alerty. Etap 3: wyniki.
+Etap 1: skaner, wejście, wyjście, wehikuł. Etap 2: budżet, ryzyko, alerty. Etap 3: wyniki i komunikaty.
 
-Przepływ: `/gpw-skaner` → `/gpw-wyniki` (czy raport nie wypada dziś) → wybierasz spółkę → `/gpw-wejscie TICKER` → sygnał →
+Przepływ: `/gpw-skaner` → `/gpw-wyniki` i `/gpw-komunikaty` (czy raport albo komunikat nie wypada dziś) → wybierasz spółkę → `/gpw-wejscie TICKER` → sygnał →
 `/gpw-wyjscie` → `/gpw-wehikul` → `/gpw-budzet` → `/gpw-ryzyko` → decyzję i
 zlecenie podejmujesz sam u brokera → `/gpw-alerty` pilnuje stopu, celu i
 godziny zamknięcia → `ryzyko.py zamknij` zapisuje wynik.
@@ -86,12 +87,13 @@ Testy działają offline na nagraniach odpowiedzi Yahoo z sesji 16.12.2026
 (`tests/nagrania/`). Każdy folder skilla ma własną kopię `rynek.py`; test
 pilnuje, żeby kopie były identyczne.
 
-## Dalej
+## Źródło komunikatów
 
-- **Komunikaty ESPI/EBI.** Źródła, które sprawdziłem (espiebi.pap.pl, kanał
-  RSS bankier.pl), odpowiadają automatom stroną zabezpieczającą (Incapsula,
-  Cloudflare) zamiast danych. Skille ich nie obchodzą; potrzebne jest źródło,
-  które pozwala na pobieranie przez program.
+Komunikaty ESPI/EBI są wklejane ręcznie. Strony z komunikatami, które
+sprawdziłem (espiebi.pap.pl, kanał RSS bankier.pl), odpowiadają automatom
+stroną zabezpieczającą (Incapsula, Cloudflare) zamiast danych; skille tego
+nie obchodzą. Automatyczne pobieranie wymagałoby źródła z API (np. płatnego
+serwisu danych).
 
 ## Licencja
 

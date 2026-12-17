@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Komunikaty (gpw-komunikaty): porządkuje komunikaty ESPI/EBI wklejone przez
+użytkownika (np. skopiowane z espiebi.pap.pl). Przypisuje spółkę, rozpoznaje
+rodzaj (wyniki, dywidenda, emisja, wezwanie, umowa, zawieszenie obrotu ...),
+nadaje wagę i oznacza to, co dotyczy Twojej watchlisty, planu, alertów albo
+otwartej pozycji. Nic nie pobiera z sieci.
+
+    python3 komunikaty.py wklej < tekst.txt            # tekst ze schowka albo pliku
+    python3 komunikaty.py wklej --plik tekst.txt
+    python3 komunikaty.py wklej --symbol PKN < jeden.txt   # wszystko dla jednej spółki
+    python3 komunikaty.py lista                         # dzisiejsze, najważniejsze najpierw
+    python3 komunikaty.py lista --wszystkie --symbol CDR
+    python3 komunikaty.py sprawdz PKN                   # przed wejściem: czy coś dziś było
+
+Jeden komunikat = linia zaczynająca się datą (17.12.2026 albo 2026-12-17,
+z godziną albo bez), z liniami pod nią, które daty nie mają. Tekst bez dat:
+każda niepusta linia to osobny komunikat z dzisiejszą datą.
+
+Spółkę rozpoznaje po: ticker w nawiasie "(PKN)", "PKN:" albo "PKN |" na
+początku; nazwie z listy spółek (bez polskich znaków i "S.A."); aliasie z
+pliku aliasy.txt w tym folderze albo gpw/aliasy.txt (TICKER|nazwa).
+"""
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import sys
+import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rynek as R  # noqa: E402
+
+TU = os.path.dirname(os.path.abspath(__file__))
+
+RODZAJE = [  # rodzaj, waga, wzorzec (na tekście bez polskich znaków, małe litery), opis
+    ("zawieszenie", 3, r"zawiesz\w* obrot|wstrzym\w* obrot|wyklucz\w* (akcji |instrument\w* )?z obrotu|zawieszeni\w* notowa",
+     "zawieszenie lub wstrzymanie obrotu"),
+    ("upadlosc", 3, r"upadlos|restrukturyzac|sanacj|niewyplacaln|uklad\w* z wierzyciel", "upadłość lub restrukturyzacja"),
+    ("wezwanie", 3, r"wezwani\w* do (zapisywania|sprzedazy)|\bwezwani", "wezwanie do sprzedaży akcji"),
+    ("emisja", 3, r"emisj\w* akcji|podwyzszeni\w* kapitalu|oferta publiczn|budowani\w* ksiegi popytu|book ?building"
+                  r"|\babb\b|przyspieszon\w* budowani|prawa poboru|subskrypcj", "emisja akcji, rozwodnienie"),
+    ("wyniki", 3, r"raport (kwartalny|polroczny|roczny|okresowy)|skonsolidowan\w* raport|wyniki finansow|szacunkow\w* wynik"
+                  r"|wstepn\w* wynik|\b(qsr|psr|sa-q|sa-p|sa-r|sa-qsr|sa-psr|sa-rs?)\b|\bq[1-4] ?20\d\d\b"
+                  r"|\b[ivx]+ kwarta\w* 20\d\d", "wyniki finansowe"),
+    ("prognoza", 2, r"prognoz", "prognoza wyników"),
+    ("dywidenda", 2, r"dywiden|wyplat\w* zaliczk", "dywidenda"),
+    ("skup", 2, r"skup\w* akcji wlasn|nabyci\w* akcji wlasn", "skup akcji własnych"),
+    ("umowa", 2, r"znaczac\w* umow|umow\w*|kontrakt|zamowieni|porozumieni|list\w* intencyjn", "umowa, kontrakt"),
+    ("akcjonariat", 2, r"art\.? ?69|zawiadomieni\w*.{0,60}(akcjonariusz|akcji)|zmian\w* (stanu )?posiadania|art\.? ?19 mar"
+                       r"|transakcj\w* (na akcjach |osob)|nabyci\w* akcji|zbyci\w* akcji", "zmiana w akcjonariacie"),
+    ("harmonogram", 1, r"harmonogram|terminy? przekazywania|termin\w* publikacji raport", "terminy raportów"),
+    ("walne", 1, r"walne\w* zgromadzeni|\b(wza|nwz|zwz)\b|uchwal", "walne zgromadzenie"),
+    ("wladze", 1, r"zarzad|rad\w* nadzorcz|odwolani|powolani|rezygnacj", "zarząd, rada nadzorcza"),
+]
+WAGI = {3: "WYSOKA", 2: "średnia", 1: "niska"}
+FORMY = r"\b(spolka akcyjna|spolka europejska|spolka z ograniczona odpowiedzialnoscia|sp\.? z o\.? ?o\.?|s\.? ?a\.?|s\.? ?e\.?|asi|plc|n\.? ?v\.?|ag|ltd)\b"
+DATA = re.compile(r"^\s*(?:(\d{1,2})[./-](\d{1,2})[./-](\d{4})|(\d{4})-(\d{2})-(\d{2}))(?:[ ,T]+(\d{1,2}):(\d{2})(?::\d{2})?)?")
+
+
+class KomunikatyError(Exception):
+    pass
+
+
+def bez_ogonkow(s):
+    s = s.replace("ł", "l").replace("Ł", "L")
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+
+def norm(s):
+    s = bez_ogonkow(s).lower()
+    s = re.sub(r"[^\w.\- ]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def norm_nazwa(s):
+    s = re.sub(FORMY, " ", norm(s))
+    return re.sub(r"\s+", " ", re.sub(r"[.\-]", " ", s)).strip()
+
+
+# ---------------------------------------------------------------- spółki
+
+def czytaj_spolki(sciezki):
+    spolki = {}
+    for p in sciezki:
+        if p and os.path.exists(p):
+            with open(p, encoding="utf-8") as fh:
+                for w in fh:
+                    w = w.strip()
+                    if w and not w.startswith("#") and "|" in w:
+                        cz = w.split("|")
+                        spolki.setdefault(cz[0].strip().upper(), cz[1].strip() if len(cz) > 1 else "")
+            if spolki:
+                break
+    return spolki
+
+
+def czytaj_aliasy(sciezki):
+    out = []
+    for p in sciezki:
+        if p and os.path.exists(p):
+            with open(p, encoding="utf-8") as fh:
+                for w in fh:
+                    w = w.strip()
+                    if w and not w.startswith("#") and "|" in w:
+                        t, n = w.split("|", 1)
+                        out.append((t.strip().upper(), n.strip()))
+    return out
+
+
+class Rozpoznawacz:
+    """Nazwa w tekście -> ticker. Pełna nazwa; potem nazwa bez ostatnich słów,
+    jeśli jednoznaczna; aliasy mają pierwszeństwo."""
+
+    def __init__(self, spolki, aliasy=()):
+        self.spolki = spolki
+        self.wzorce = []
+        pelne = {}
+        for t, n in spolki.items():
+            k = norm_nazwa(n)
+            if k:
+                pelne.setdefault(k, set()).add(t)
+        skroty = {}
+        for k, ts in pelne.items():
+            slowa = k.split()
+            for i in range(len(slowa) - 1, 0, -1):
+                s = " ".join(slowa[:i])
+                if i >= 2 or len(s) >= 5:
+                    skroty.setdefault(s, set()).update(ts)
+        for t, n in aliasy:
+            self.wzorce.append((norm_nazwa(n), t, 3))
+        for k, ts in pelne.items():
+            if len(ts) == 1 and len(k) >= 3:
+                self.wzorce.append((k, next(iter(ts)), 2))
+        for k, ts in skroty.items():
+            if len(ts) == 1 and k not in pelne:
+                self.wzorce.append((k, next(iter(ts)), 1))
+        self.wzorce.sort(key=lambda w: (-w[2], -len(w[0])))
+
+    def ticker(self, tekst):
+        m = re.search(r"\(([A-Z0-9]{2,5})\)|^\s*([A-Z0-9]{2,5})\s*[:|]", tekst)
+        if m:
+            t = m.group(1) or m.group(2)
+            if t in self.spolki:
+                return t, "ticker"
+        n = " %s " % norm_nazwa(tekst)
+        for wz, t, rodz in self.wzorce:
+            if " %s " % wz in n:
+                return t, {3: "alias", 2: "nazwa", 1: "część nazwy"}[rodz]
+        return None, None
+
+
+# ---------------------------------------------------------------- parsowanie
+
+def rozdziel(tekst, dzis):
+    """Tekst -> [(data, godzina, treść)]."""
+    linie = [w.rstrip() for w in tekst.replace("\r", "").split("\n")]
+    if not any(DATA.match(w) for w in linie):
+        return [(dzis, None, re.sub(r"\s+", " ", w).strip()) for w in linie if w.strip()]
+    out, biezacy = [], None
+    for w in linie:
+        m = DATA.match(w)
+        if m:
+            if biezacy:
+                out.append(biezacy)
+            if m.group(1):
+                d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+            else:
+                d = datetime.date(int(m.group(4)), int(m.group(5)), int(m.group(6)))
+            g = "%d:%s" % (int(m.group(7)), m.group(8)) if m.group(7) else None
+            biezacy = [d, g, w[m.end():].strip(" \t-|;,")]
+        elif w.strip():
+            if biezacy:
+                biezacy[2] = (biezacy[2] + " " + w.strip()).strip()
+            else:
+                out.append([dzis, None, w.strip()])
+    if biezacy:
+        out.append(biezacy)
+    return [(d, g, re.sub(r"\s+", " ", t).strip()) for d, g, t in out if t.strip()]
+
+
+def klasyfikuj(tekst):
+    n = norm(tekst)
+    for rodzaj, waga, wz, opis in RODZAJE:
+        if re.search(wz, n):
+            return rodzaj, waga, opis
+    return "inne", 1, "inny komunikat"
+
+
+def system(tekst, rynek):
+    t = " %s " % bez_ogonkow(tekst).upper()
+    if re.search(r"\bEBI\b", t):
+        return "EBI"
+    if re.search(r"\bESPI\b", t):
+        return "ESPI"
+    return "EBI" if rynek == "NC" else "ESPI" if rynek == "GPW" else None
+
+
+def numer(tekst):
+    m = re.search(r"\b(?:nr|numer)\.?\s*(\d{1,4}\s*/\s*20\d\d)|\((\d{1,4}/20\d\d)\)", tekst, re.I)
+    return re.sub(r"\s", "", m.group(1) or m.group(2)) if m else None
+
+
+def przetworz(tekst, dzis, rozp, rynki=None, symbol=None):
+    out = []
+    for d, g, tresc in rozdziel(tekst, dzis):
+        if symbol:
+            t, skad = symbol, "podany"
+        else:
+            t, skad = rozp.ticker(tresc)
+        rodzaj, waga, opis = klasyfikuj(tresc)
+        rynek = (rynki or {}).get(t)
+        k = {"date": d.isoformat(), "godzina": g, "symbol": t, "spolka": rozp.spolki.get(t) if t else None,
+             "rozpoznano": skad, "system": system(tresc, rynek), "numer": numer(tresc), "tytul": tresc[:300],
+             "rodzaj": rodzaj, "opis": opis, "waga": waga}
+        k["id"] = hashlib.sha1(("%s|%s|%s" % (k["date"], t, norm(tresc))).encode()).hexdigest()[:12]
+        out.append(k)
+    return out
+
+
+# ---------------------------------------------------------------- powiązania
+
+def moje_spolki(katalog="gpw"):
+    """{ticker: [dlaczego]} z watchlisty, planu, alertów i otwartych pozycji."""
+    out = {}
+
+    def dodaj(t, why):
+        if t:
+            out.setdefault(t, [])
+            if why not in out[t]:
+                out[t].append(why)
+
+    def czytaj(nazwa):
+        p = os.path.join(katalog, nazwa)
+        try:
+            return R.czytaj_json(p) if os.path.exists(p) else {}
+        except R.RynekError:
+            return {}
+
+    for h in czytaj("watchlista.json").get("hits", []):
+        dodaj(h.get("symbol"), "watchlista")
+    dodaj(czytaj("plan.json").get("symbol"), "plan")
+    for r in czytaj("alerty.json").get("rules", []):
+        dodaj(r.get("symbol"), "alert")
+    for t in czytaj("dziennik.json").get("transakcje", []):
+        if t.get("status") == "otwarta":
+            dodaj(t.get("symbol"), "OTWARTA POZYCJA")
+    return out
+
+
+def linia(k, moje):
+    why = moje.get(k["symbol"]) or []
+    znak = "!!" if k["waga"] == 3 else " !" if k["waga"] == 2 else "  "
+    return "%s %s %5s  %-5s %-8s %-11s %s%s" % (
+        znak, k["date"], k["godzina"] or "", k["symbol"] or "?", WAGI[k["waga"]], k["rodzaj"], k["tytul"][:110],
+        "  <- %s" % ", ".join(why) if why else "")
+
+
+# ---------------------------------------------------------------- komendy
+
+def zrodla_spolek(a):
+    return [a.spolki, "gpw/spolki.txt", os.path.join(TU, "spolki.txt"),
+            os.path.join(TU, "..", "gpw-skaner", "spolki.txt")]
+
+
+def wczytaj_rozpoznawacz(a):
+    sc = [p for p in zrodla_spolek(a) if p and os.path.exists(p)]
+    spolki = czytaj_spolki(sc)
+    rynki = {}
+    if sc:
+        with open(sc[0], encoding="utf-8") as fh:
+            for w in fh:
+                cz = w.strip().split("|")
+                if len(cz) >= 3 and not w.startswith("#"):
+                    rynki[cz[0].strip().upper()] = cz[2].strip()
+    aliasy = czytaj_aliasy([os.path.join(TU, "aliasy.txt"), "gpw/aliasy.txt"])
+    return Rozpoznawacz(spolki, aliasy), rynki, bool(spolki)
+
+
+def czytaj_baze(p):
+    return R.czytaj_json(p) if os.path.exists(p) else {"komunikaty": []}
+
+
+def cmd_wklej(a):
+    dzis = R.do_warszawy(R.parsuj_teraz(a.teraz)).date()
+    if a.plik:
+        with open(a.plik, encoding="utf-8") as fh:
+            tekst = fh.read()
+    else:
+        tekst = sys.stdin.read()
+    if not tekst.strip():
+        raise KomunikatyError("pusty tekst: wklej komunikaty (np. skopiowane z espiebi.pap.pl)")
+    rozp, rynki, jest_lista = wczytaj_rozpoznawacz(a)
+    sym = R.normalizuj(a.symbol) if a.symbol else None
+    nowe = przetworz(tekst, dzis, rozp, rynki, sym)
+    baza = czytaj_baze(a.baza)
+    znane = {k["id"] for k in baza["komunikaty"]}
+    dodane = [k for k in nowe if k["id"] not in znane]
+    for k in dodane:
+        k["dodano"] = R.iso(R.parsuj_teraz(a.teraz))
+    baza["komunikaty"].extend(dodane)
+    R.zapisz_json(a.baza, baza)
+    moje = moje_spolki()
+    print("Wklejono %d %s: %d %s, %d już było w %s." % (
+        len(nowe), R.odmiana(len(nowe), "komunikat", "komunikaty", "komunikatów"), len(dodane),
+        R.odmiana(len(dodane), "nowy", "nowe", "nowych"), len(nowe) - len(dodane), a.baza))
+    for k in sorted(dodane, key=lambda k: (-k["waga"], k["date"], k["godzina"] or "")):
+        print(linia(k, moje))
+    nieznane = [k for k in dodane if not k["symbol"]]
+    if nieznane:
+        print("Bez rozpoznanej spółki: %d. Dopisz alias (TICKER|nazwa z komunikatu) do gpw/aliasy.txt "
+              "albo wklej je z --symbol TICKER." % len(nieznane))
+    if not jest_lista:
+        print("Uwaga: brak listy spółek (gpw-skaner/spolki.txt), więc rozpoznaję tylko tickery i aliasy.")
+    wazne = [k for k in dodane if k["symbol"] in moje and k["waga"] >= 2]
+    for k in sorted(wazne, key=lambda k: -k["waga"]):
+        print("UWAGA %s (%s): %s, %s." % (k["symbol"], ", ".join(moje[k["symbol"]]), k["opis"], WAGI[k["waga"]].lower()))
+    print("Rodzaj i waga to dopasowanie słów w tytule, nie ocena treści. Przeczytaj pełny komunikat u źródła.")
+    return 0
+
+
+def cmd_lista(a):
+    dzis = R.do_warszawy(R.parsuj_teraz(a.teraz)).date().isoformat()
+    ks = czytaj_baze(a.baza)["komunikaty"]
+    if not a.wszystkie:
+        ks = [k for k in ks if k["date"] == dzis]
+    if a.symbol:
+        ks = [k for k in ks if k["symbol"] == R.normalizuj(a.symbol)]
+    ks = [k for k in ks if k["waga"] >= a.min_waga]
+    if a.json:
+        print(json.dumps(ks, indent=2, ensure_ascii=False))
+        return 0 if ks else 1
+    if not ks:
+        print("Brak komunikatów%s%s w %s." % ("" if a.wszystkie else " z %s" % dzis,
+                                             " dla %s" % a.symbol.upper() if a.symbol else "", a.baza))
+        return 1
+    moje = moje_spolki()
+    for k in sorted(ks, key=lambda k: (-k["waga"], k["date"], k["godzina"] or "")):
+        print(linia(k, moje))
+    return 0
+
+
+def cmd_sprawdz(a):
+    sym = R.normalizuj(a.symbol)
+    lok = R.do_warszawy(R.parsuj_teraz(a.teraz))
+    od = (lok.date() - datetime.timedelta(days=a.dni)).isoformat()
+    ks = [k for k in czytaj_baze(a.baza)["komunikaty"] if k["symbol"] == sym and k["date"] >= od]
+    if not ks:
+        print("%s: brak wklejonych komunikatów od %s. To znaczy tylko, że nic nie wklejono, "
+              "a nie że spółka nic nie opublikowała." % (sym, od))
+        return 1
+    for k in sorted(ks, key=lambda k: (k["date"], k["godzina"] or "")):
+        print(linia(k, {}))
+    naj = max(k["waga"] for k in ks)
+    if naj == 3:
+        print("Komunikat o wysokiej wadze: kurs może dziś skakać, mieć luki albo obrót może być wstrzymany. "
+              "Stop nie chroni przed luką. Przeczytaj komunikat, zanim wejdziesz.")
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Komunikaty ESPI/EBI wklejane ręcznie (gpw-komunikaty).")
+    sub = ap.add_subparsers(dest="cmd")
+    p = sub.add_parser("wklej", help="dodaj komunikaty z tekstu (stdin albo --plik)")
+    p.add_argument("--plik")
+    p.add_argument("--symbol", help="wszystkie komunikaty z tekstu dotyczą tej spółki")
+    p.add_argument("--spolki", help="lista spółek TICKER|Nazwa|RYNEK")
+    p = sub.add_parser("lista", help="pokaż komunikaty")
+    p.add_argument("--wszystkie", action="store_true", help="nie tylko dzisiejsze")
+    p.add_argument("--symbol")
+    p.add_argument("--min-waga", type=int, default=1, choices=[1, 2, 3])
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("sprawdz", help="komunikaty jednej spółki z ostatnich dni")
+    p.add_argument("symbol")
+    p.add_argument("--dni", type=int, default=1, help="ile dni wstecz (domyślnie dziś i wczoraj)")
+    for p in sub.choices.values():
+        p.add_argument("--baza", default="gpw/komunikaty.json")
+        p.add_argument("--teraz")
+    a = ap.parse_args(argv)
+    if not a.cmd:
+        ap.print_help()
+        return 1
+    try:
+        return {"wklej": cmd_wklej, "lista": cmd_lista, "sprawdz": cmd_sprawdz}[a.cmd](a)
+    except (R.RynekError, KomunikatyError, ValueError, OSError) as e:
+        print("komunikaty.py: %s" % e, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
